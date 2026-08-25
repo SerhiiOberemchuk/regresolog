@@ -1,0 +1,159 @@
+---
+import { FAQ } from "../data/content";
+---
+
+<section id="faq" class="faq">
+  <div class="shell">
+    <div class="layout">
+      <header class="head">
+        <p class="kicker" data-reveal="fade">07 — Питання</p>
+        <h2 class="display-l" data-reveal="line">
+          <span>Поширені</span>
+          <span>питання</span>
+        </h2>
+        <p class="lead" data-reveal="up">
+          Маєте інші питання? Напишіть — обговоримо все до початку роботи.
+        </p>
+        <a href="/#contact" class="btn btn-ghost ask" data-reveal="up">Поставити питання</a>
+      </header>
+
+      <div class="items" data-stagger>
+        {
+          FAQ.map((item) => (
+            <details data-stagger-item>
+              <summary>
+                <span>{item.q}</span>
+                <svg viewBox="0 0 16 16" aria-hidden="true" class="sign">
+                  <path d="M2.5 8h11" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+                  <path
+                    class="bar-v"
+                    d="M8 2.5v11"
+                    stroke="currentColor"
+                    stroke-width="1.4"
+                    stroke-linecap="round"
+                  />
+                </svg>
+              </summary>
+              <p>{item.a}</p>
+            </details>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .faq {
+    padding-block: clamp(5rem, 12vw, 9rem);
+    background: var(--color-paper);
+  }
+
+  .layout {
+    display: grid;
+    gap: clamp(2.5rem, 5vw, 4rem);
+    align-items: start;
+  }
+
+  .head .kicker {
+    margin-bottom: 1.5rem;
+  }
+
+  .head .lead {
+    max-width: 34ch;
+    margin-top: 1.5rem;
+  }
+
+  .ask {
+    margin-top: 1.75rem;
+  }
+
+  /* --- Акордеон на нативних <details>: працює без JS, контент завжди в DOM --- */
+  .items details {
+    border-top: 1px solid var(--color-paper-line);
+  }
+
+  .items details:last-child {
+    border-bottom: 1px solid var(--color-paper-line);
+  }
+
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding-block: clamp(1.25rem, 2.5vw, 1.75rem);
+    cursor: pointer;
+    list-style: none;
+    font-family: var(--font-display);
+    font-size: clamp(1.25rem, 2.2vw, 1.7rem);
+    line-height: 1.2;
+    transition: color 0.35s var(--ease-out-expo);
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  summary:hover {
+    color: var(--color-gold-ink);
+  }
+
+  .sign {
+    flex: 0 0 auto;
+    width: 1.1rem;
+    height: 1.1rem;
+    color: var(--color-gold-ink);
+  }
+
+  .sign .bar-v {
+    transform-origin: center;
+    transition: transform 0.4s var(--ease-out-expo);
+  }
+
+  details[open] .sign .bar-v {
+    transform: rotate(90deg);
+  }
+
+  details p {
+    padding-bottom: clamp(1.25rem, 2.5vw, 1.75rem);
+    max-width: 62ch;
+    font-size: 0.99rem;
+    line-height: 1.7;
+    color: var(--color-on-paper-muted);
+  }
+
+  /* Плавне розкриття там, де браузер це вміє; де ні — просто миттєво */
+  @supports selector(details::details-content) {
+    details::details-content {
+      block-size: 0;
+      overflow: hidden;
+      transition:
+        block-size 0.45s var(--ease-out-expo),
+        content-visibility 0.45s allow-discrete;
+    }
+
+    details[open]::details-content {
+      block-size: auto;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .layout {
+      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+      gap: clamp(3rem, 6vw, 5rem);
+    }
+    .head {
+      position: sticky;
+      top: 7rem;
+    }
+  }
+</style>
+
+<script is:inline>
+  // interpolate-size вмикає анімацію до auto-висоти. Ставимо з JS, щоб
+  // не тягнути експериментальну властивість у критичний CSS.
+  if (CSS.supports("interpolate-size", "allow-keywords")) {
+    document.documentElement.style.interpolateSize = "allow-keywords";
+  }
+</script>

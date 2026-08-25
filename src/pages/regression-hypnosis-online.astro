@@ -1,0 +1,143 @@
+---
+import Base from "../layouts/Base.astro";
+import PageHero from "../components/PageHero.astro";
+import { BRAND, ROLE, abs } from "../consts.mjs";
+
+const path = "/regression-hypnosis-online";
+const title = "Регресивний гіпноз онлайн | Раїса Оберемчук";
+const description =
+  "Регресивний гіпноз онлайн з Раїсою Оберемчук: індивідуальний сеанс у безпечному форматі для роботи з тривогою, блоками та повторюваними сценаріями.";
+
+const schema = [
+  {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    name: "Регресивний гіпноз онлайн",
+    serviceType: "Регресивна терапія онлайн",
+    provider: { "@type": "Person", name: BRAND, jobTitle: ROLE },
+    areaServed: { "@type": "Country", name: "Україна" },
+    url: abs(path),
+    description:
+      "Індивідуальний онлайн-сеанс регресивного гіпнозу у приватному та комфортному форматі.",
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Головна", item: abs("/") },
+      { "@type": "ListItem", position: 2, name: "Регресивний гіпноз онлайн", item: abs(path) },
+    ],
+  },
+];
+---
+
+<Base title={title} description={description} path={path} ogType="article" schema={schema}>
+  <PageHero
+    kicker="Формат роботи"
+    title="Регресивний гіпноз онлайн"
+    lead="Онлайн-формат дозволяє пройти повноцінний сеанс у спокійній приватній обстановці без потреби їхати в інший простір. Це зручно, делікатно і добре підходить для глибокої внутрішньої роботи."
+    crumbs={[{ label: "Головна", href: "/" }, { label: "Регресивний гіпноз онлайн" }]}
+  />
+
+  <article class="page-body">
+    <div class="shell">
+      <div class="prose">
+        <h2>Коли це може бути корисно</h2>
+        <ul>
+          <li>Тривожність, напруга, емоційне виснаження.</li>
+          <li>Повторювані сценарії у стосунках, кар'єрі чи самосприйнятті.</li>
+          <li>Внутрішні блоки, страхи та відчуття застрягання.</li>
+          <li>Потреба глибше зрозуміти себе і причини власних реакцій.</li>
+        </ul>
+
+        <h2>Як проходить сеанс</h2>
+        <ol>
+          <li>Попередня розмова, уточнення запиту та домовленість про фокус роботи.</li>
+          <li>Поступове входження в розслаблений стан під супроводом терапевта.</li>
+          <li>Дослідження ключових епізодів, образів і відчуттів, пов'язаних із запитом.</li>
+          <li>Інтеграція результату та рекомендації після завершення сеансу.</li>
+        </ol>
+
+        <h2>Чи відрізняється онлайн від офлайну</h2>
+        <p>
+          За глибиною роботи — ні. Регресивний стан створюється голосом і вашою
+          власною увагою, а не присутністю терапевта в одній кімнаті з вами. Онлайн
+          навіть має перевагу: ви залишаєтесь у своєму просторі, де вже почуваєтесь
+          у безпеці, і не витрачаєте сили на дорогу до і після сеансу.
+        </p>
+        <p>
+          Єдина умова — стабільне з'єднання, навушники та кілька годин, коли вас
+          гарантовано ніхто не потурбує. Детальніше про підготовку —
+          <a href="/#preparation">у розділі «Що потрібно для сеансу»</a>.
+        </p>
+
+        <h2>Скільки це коштує</h2>
+        <p>
+          Повноцінний сеанс регресії — 3 600 ₴, попередня консультація на 30 хвилин —
+          800 ₴. Повний перелік форматів і вартість дивіться
+          <a href="/regression-therapy-price">на сторінці цін</a>.
+        </p>
+      </div>
+
+      <aside class="cta">
+        <h2 class="display-s">Готові почати?</h2>
+        <p>
+          Почніть із 30-хвилинної консультації — на ній стане зрозуміло, який формат
+          підходить саме вам.
+        </p>
+        <a href="/#contact" class="btn btn-gold">Записатися</a>
+      </aside>
+    </div>
+  </article>
+</Base>
+
+<style>
+  .page-body {
+    padding-block: clamp(3.5rem, 8vw, 6rem);
+    background: var(--color-paper);
+  }
+
+  .shell {
+    display: grid;
+    gap: clamp(2.5rem, 5vw, 4rem);
+    align-items: start;
+  }
+
+  .prose :global(h2:first-child) {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .cta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.15rem;
+    padding: clamp(1.75rem, 3.5vw, 2.5rem);
+    background: var(--color-ink);
+    border-radius: 1.5rem;
+    color: var(--color-on-ink);
+  }
+
+  .cta h2 {
+    color: var(--color-on-ink);
+  }
+
+  .cta p {
+    font-size: 0.95rem;
+    line-height: 1.6;
+    color: var(--color-on-ink-muted);
+  }
+
+  @media (min-width: 1024px) {
+    .shell {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 20rem);
+      gap: clamp(3rem, 6vw, 5rem);
+    }
+    .cta {
+      position: sticky;
+      top: 7rem;
+    }
+  }
+</style>

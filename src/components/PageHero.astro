@@ -1,0 +1,104 @@
+---
+interface Props {
+  kicker: string;
+  title: string;
+  lead: string;
+  /** Хлібні крихти для навігації; останній елемент — поточна сторінка. */
+  crumbs: { label: string; href?: string }[];
+}
+const { kicker, title, lead, crumbs } = Astro.props;
+---
+
+<section class="page-hero on-ink">
+  <div class="glow" aria-hidden="true"></div>
+  <div class="shell">
+    <nav class="crumbs" aria-label="Навігаційний ланцюжок">
+      <ol>
+        {
+          crumbs.map((crumb) => (
+            <li>
+              {crumb.href ? <a href={crumb.href}>{crumb.label}</a> : <span aria-current="page">{crumb.label}</span>}
+            </li>
+          ))
+        }
+      </ol>
+    </nav>
+
+    <p class="kicker">{kicker}</p>
+    <h1 class="display-l">{title}</h1>
+    <p class="lead">{lead}</p>
+  </div>
+</section>
+
+<style>
+  .page-hero {
+    position: relative;
+    overflow: hidden;
+    padding-block: clamp(8rem, 16vh, 11rem) clamp(3.5rem, 7vw, 5.5rem);
+  }
+
+  .glow {
+    position: absolute;
+    right: -10%;
+    top: -55%;
+    width: min(90vw, 48rem);
+    aspect-ratio: 1;
+    background: radial-gradient(
+      circle,
+      color-mix(in srgb, var(--color-plum) 70%, transparent) 0%,
+      transparent 65%
+    );
+    pointer-events: none;
+  }
+
+  .shell {
+    position: relative;
+    z-index: 1;
+  }
+
+  .crumbs ol {
+    list-style: none;
+    margin: 0 0 2rem;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .crumbs li + li::before {
+    content: "/";
+    margin-right: 0.6rem;
+    color: var(--color-ink-line);
+  }
+
+  .crumbs a {
+    color: var(--color-on-ink-muted);
+    text-decoration: none;
+    transition: color 0.3s var(--ease-out-expo);
+  }
+
+  .crumbs a:hover {
+    color: var(--color-gold-soft);
+  }
+
+  .crumbs span {
+    color: var(--color-gold-soft);
+  }
+
+  .kicker {
+    margin-bottom: 1.25rem;
+  }
+
+  h1 {
+    max-width: 20ch;
+  }
+
+  .lead {
+    max-width: 58ch;
+    margin-top: 1.75rem;
+  }
+</style>

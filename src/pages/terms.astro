@@ -1,0 +1,118 @@
+---
+import Base from "../layouts/Base.astro";
+import PageHero from "../components/PageHero.astro";
+import { CONTACTS, LAST_CONTENT_UPDATE, abs } from "../consts.mjs";
+
+const path = "/terms";
+const title = "Умови використання | Раїса Оберемчук";
+const description =
+  "Умови використання сайту та послуг регресивної терапії: опис послуг, запис і оплата, протипоказання, обмеження відповідальності.";
+
+const sections = [
+  {
+    title: "Прийняття умов",
+    body: [
+      "Використовуючи цей сайт і замовляючи послуги, ви погоджуєтесь із наведеними умовами. Якщо ви не згодні з ними — будь ласка, не користуйтеся послугами.",
+    ],
+  },
+  {
+    title: "Опис послуг",
+    body: [
+      "Надаються консультації, сеанси регресії, прогресії та терапії свідомості в онлайн-форматі.",
+      "Послуги мають характер самодослідження та особистісної роботи і не замінюють медичну, психіатричну чи психотерапевтичну допомогу.",
+    ],
+  },
+  {
+    title: "Запис і оплата",
+    body: [
+      "Запис відбувається через форму на сайті або месенджери. Вартість визначається за актуальними цінами, опублікованими на сайті на момент запису.",
+      "Час сеансу узгоджується індивідуально. Якщо ви не можете прийти — попередьте завчасно, щоб ми могли перенести зустріч.",
+    ],
+  },
+  {
+    title: "Протипоказання",
+    body: [
+      "Сеанси не проводяться у випадках тяжких психічних розладів, епілепсії та в стані алкогольного або наркотичного сп'яніння. Детальніше — на сторінці про безпеку і протипоказання.",
+    ],
+  },
+  {
+    title: "Обмеження відповідальності",
+    body: [
+      "Результати роботи індивідуальні й залежать від багатьох чинників, зокрема від готовності клієнта до внутрішньої роботи. Однаковий ефект для кожної людини не гарантується.",
+    ],
+  },
+  {
+    title: "Інтелектуальна власність",
+    body: [
+      "Тексти, зображення та оформлення сайту належать власниці сайту. Копіювання матеріалів без письмової згоди не дозволяється.",
+    ],
+  },
+];
+
+const schema = {
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  name: "Умови використання",
+  description,
+  url: abs(path),
+  inLanguage: "uk-UA",
+  dateModified: LAST_CONTENT_UPDATE,
+};
+---
+
+<Base title={title} description={description} path={path} schema={[schema]}>
+  <PageHero
+    kicker="Правова інформація"
+    title="Умови використання"
+    lead="Правила, за якими працює сайт і надаються послуги."
+    crumbs={[{ label: "Головна", href: "/" }, { label: "Умови використання" }]}
+  />
+
+  <article class="page-body">
+    <div class="shell">
+      <p class="updated">Останнє оновлення: 25 серпня 2026</p>
+      <div class="prose">
+        {
+          sections.map((section, i) => (
+            <>
+              <h2>
+                {String(i + 1).padStart(2, "0")}. {section.title}
+              </h2>
+              {section.body.map((paragraph) => (
+                <p>{paragraph}</p>
+              ))}
+            </>
+          ))
+        }
+
+        <h2>{String(sections.length + 1).padStart(2, "0")}. Контакти</h2>
+        <p>
+          З питань щодо умов використання пишіть на
+          <a href={`mailto:${CONTACTS.email}`}>{CONTACTS.email}</a>.
+        </p>
+      </div>
+    </div>
+  </article>
+</Base>
+
+<style>
+  .page-body {
+    padding-block: clamp(3.5rem, 8vw, 6rem);
+    background: var(--color-paper);
+  }
+
+  .updated {
+    margin-bottom: 2.5rem;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--color-gold-ink);
+  }
+
+  .prose :global(h2:first-child) {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+  }
+</style>

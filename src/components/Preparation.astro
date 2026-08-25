@@ -1,0 +1,160 @@
+---
+import { REQUIREMENTS, PREPARATION } from "../data/content";
+---
+
+<section id="preparation" class="prep">
+  <div class="shell">
+    <div class="layout">
+      <div class="col-main">
+        <header class="head">
+          <p class="kicker" data-reveal="fade">05 — Підготовка</p>
+          <h2 class="display-l" data-reveal="line">
+            <span>Що потрібно</span>
+            <span>для сеансу</span>
+          </h2>
+          <p class="lead" data-reveal="up">
+            Технічно нічого складного. Головне — щоб вас не перервали посеред роботи.
+          </p>
+        </header>
+
+        <dl class="reqs" data-stagger>
+          {
+            REQUIREMENTS.map((req, i) => (
+              <div data-stagger-item>
+                <span class="n">{String(i + 1).padStart(2, "0")}</span>
+                <dt>{req.title}</dt>
+                <dd>{req.text}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+
+      <aside class="card" data-reveal="up">
+        <h3 class="card-title">Перед сеансом</h3>
+        <ol>
+          {PREPARATION.map((item) => <li>{item}</li>)}
+        </ol>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<style>
+  .prep {
+    padding-block: clamp(5rem, 12vw, 9rem);
+    background: var(--color-paper);
+  }
+
+  .layout {
+    display: grid;
+    gap: clamp(2.5rem, 5vw, 4rem);
+    align-items: start;
+  }
+
+  .head .kicker {
+    margin-bottom: 1.5rem;
+  }
+
+  .head .lead {
+    max-width: 48ch;
+    margin-top: 1.5rem;
+  }
+
+  .reqs {
+    display: grid;
+    gap: clamp(1.75rem, 3.5vw, 2.5rem);
+    margin: clamp(2.5rem, 5vw, 3.5rem) 0 0;
+  }
+
+  .reqs > div {
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--color-paper-line);
+  }
+
+  .n {
+    display: block;
+    margin-bottom: 0.75rem;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    color: var(--color-gold-ink);
+  }
+
+  dt {
+    font-family: var(--font-display);
+    font-size: clamp(1.3rem, 2vw, 1.6rem);
+    line-height: 1.15;
+    margin-bottom: 0.5rem;
+  }
+
+  dd {
+    margin: 0;
+    font-size: 0.95rem;
+    line-height: 1.6;
+    color: var(--color-on-paper-muted);
+  }
+
+  /* --- Панель підготовки --- */
+  .card {
+    padding: clamp(1.75rem, 3.5vw, 2.5rem);
+    background: var(--color-ink);
+    border-radius: 1.5rem;
+  }
+
+  .card-title {
+    font-family: var(--font-sans);
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--color-gold-soft);
+    margin-bottom: 1.75rem;
+  }
+
+  .card ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    counter-reset: prep;
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+  }
+
+  .card li {
+    counter-increment: prep;
+    display: grid;
+    grid-template-columns: 1.6rem 1fr;
+    gap: 0.85rem;
+    font-size: 0.95rem;
+    line-height: 1.55;
+    color: var(--color-on-ink-muted);
+  }
+
+  .card li::before {
+    content: counter(prep, decimal-leading-zero);
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    line-height: 1.9;
+    color: var(--color-gold);
+  }
+
+  @media (min-width: 640px) {
+    .reqs {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .layout {
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.75fr);
+      gap: clamp(3rem, 6vw, 5rem);
+    }
+    .card {
+      position: sticky;
+      top: 7rem;
+    }
+  }
+</style>

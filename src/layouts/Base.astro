@@ -1,0 +1,146 @@
+---
+import "../styles/global.css";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import { BRAND, OG_IMAGE, abs } from "../consts.mjs";
+
+interface Props {
+  title: string;
+  description: string;
+  /** Шлях без домену, напр. "/regression-therapy-price". */
+  path: string;
+  ogImage?: string;
+  ogType?: "website" | "article";
+  keywords?: string;
+  noindex?: boolean;
+  /** Масив JSON-LD об'єктів. */
+  schema?: unknown[];
+}
+
+const {
+  title,
+  description,
+  path,
+  ogImage = OG_IMAGE,
+  ogType = "website",
+  keywords,
+  noindex = false,
+  schema = [],
+} = Astro.props;
+
+const canonical = abs(path);
+const ogImageUrl = abs(ogImage);
+---
+
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {keywords && <meta name="keywords" content={keywords} />}
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang="uk-UA" href={canonical} />
+    <link rel="alternate" hreflang="x-default" href={canonical} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    {!noindex && <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />}
+
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={BRAND} />
+    <meta property="og:locale" content="uk_UA" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={BRAND} />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+
+    <meta name="theme-color" content="#0d0b14" />
+    <meta name="author" content={BRAND} />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+
+    {/* Кирилиця потрібна одразу для LCP-заголовка — тягнемо її наперед */}
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      href="/fonts/cormorant-cyrillic-300-normal.woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      href="/fonts/manrope-cyrillic-wght-normal.woff2"
+      crossorigin
+    />
+
+    {
+      schema.length > 0 && (
+        <script
+          type="application/ld+json"
+          is:inline
+          set:html={JSON.stringify(schema.length === 1 ? schema[0] : schema)}
+        />
+      )
+    }
+
+    <script is:inline>
+      // Вмикає приховані стартові стани анімацій. Без цього класу CSS нічого
+      // не ховає — сторінка без JS лишається повністю читабельною.
+      document.documentElement.classList.add("js");
+      // Страховка: якщо GSAP не приїхав за 2.5 с — розкриваємо контент примусово.
+      setTimeout(function () {
+        if (!window.__motionReady) {
+          document.documentElement.classList.add("motion-failed");
+        }
+      }, 2500);
+    </script>
+  </head>
+
+  <body>
+    <a href="#main" class="skip-link">Перейти до вмісту</a>
+    <Header />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer />
+
+    <script>
+      import { initMotion } from "../scripts/motion";
+      initMotion();
+      window.__motionReady = true;
+    </script>
+
+    <style is:global>
+      .skip-link {
+        position: absolute;
+        left: -9999px;
+        top: 0;
+        z-index: 100;
+        padding: 0.75rem 1.25rem;
+        background: var(--color-ink);
+        color: var(--color-on-ink);
+        text-decoration: none;
+      }
+      .skip-link:focus {
+        left: 0.5rem;
+        top: 0.5rem;
+      }
+    </style>
+  </body>
+</html>

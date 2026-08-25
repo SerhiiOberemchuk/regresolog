@@ -1,0 +1,314 @@
+---
+import { BRAND, ROLE, CONTACTS, SOCIAL } from "../consts.mjs";
+import Mark from "./Mark.astro";
+
+const year = new Date().getFullYear();
+
+const navColumns = [
+  {
+    title: "Розділи",
+    links: [
+      { label: "Про метод", href: "/#method" },
+      { label: "Як проходить сеанс", href: "/#process" },
+      { label: "Результати", href: "/#results" },
+      { label: "Приклади запитів", href: "/#cases" },
+      { label: "Підготовка", href: "/#preparation" },
+      { label: "Ціни", href: "/#prices" },
+      { label: "Питання", href: "/#faq" },
+    ],
+  },
+  {
+    title: "Детальніше",
+    links: [
+      { label: "Регресивний гіпноз онлайн", href: "/regression-hypnosis-online" },
+      { label: "Ціни на терапію", href: "/regression-therapy-price" },
+      { label: "Безпека і протипоказання", href: "/regression-therapy-safety" },
+      { label: "Політика конфіденційності", href: "/privacy" },
+      { label: "Умови використання", href: "/terms" },
+    ],
+  },
+];
+---
+
+<footer class="on-ink site-footer">
+  <div class="shell">
+    <div class="grid">
+      <div class="col-brand">
+        <a href="/" class="brand" aria-label={`${BRAND}, головна сторінка`}>
+          <Mark size={40} />
+          <span>
+            <span class="brand-name">{BRAND}</span>
+            <span class="brand-role">{ROLE}</span>
+          </span>
+        </a>
+        <p class="lead brand-note">
+          Онлайн-сеанси регресивної терапії для глибшого самопізнання, емоційного
+          розвантаження та м'якої внутрішньої трансформації.
+        </p>
+        <div class="social">
+          {
+            SOCIAL.map((url) => (
+              <a href={url} target="_blank" rel="noopener noreferrer me">
+                {url.includes("instagram") ? "Instagram" : "Facebook"}
+              </a>
+            ))
+          }
+        </div>
+      </div>
+
+      {
+        navColumns.map((column) => (
+          <nav class="col" aria-label={column.title}>
+            <h2 class="col-title">{column.title}</h2>
+            <ul>
+              {column.links.map((link) => (
+                <li>
+                  <a href={link.href}>{link.label}</a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ))
+      }
+
+      <div class="col">
+        <h2 class="col-title">Контакти</h2>
+        <ul class="contacts">
+          <li>
+            <span>Телефон</span>
+            <a href={`tel:${CONTACTS.phone}`}>{CONTACTS.phoneDisplay}</a>
+          </li>
+          <li>
+            <span>Email</span>
+            <a href={`mailto:${CONTACTS.email}`}>{CONTACTS.email}</a>
+          </li>
+          <li>
+            <span>Години роботи</span>
+            <p>{CONTACTS.hours}</p>
+          </li>
+        </ul>
+        <div class="messengers">
+          <a href={CONTACTS.telegram} target="_blank" rel="noopener noreferrer">Telegram</a>
+          <a href={CONTACTS.viber}>Viber</a>
+          <a href={CONTACTS.whatsapp} target="_blank" rel="noopener noreferrer">WhatsApp</a>
+        </div>
+      </div>
+    </div>
+
+    <hr class="rule" />
+
+    <div class="bottom">
+      <p>&copy; {year} {BRAND}. Усі права захищені.</p>
+      <p class="credit">
+        Сайт створено:
+        <a
+          href="https://oberemchuk.pro/"
+          target="_blank"
+          rel="noopener noreferrer">Serhii Oberemchuk</a
+        >
+      </p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    position: relative;
+    padding-block: clamp(4rem, 9vw, 7rem) 2.5rem;
+    overflow: hidden;
+  }
+
+  /* Тепле світло знизу — фінальний акорд, рима до градієнта героя */
+  .site-footer::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: -60%;
+    width: min(120vw, 70rem);
+    aspect-ratio: 1;
+    translate: -50% 0;
+    background: radial-gradient(
+      circle,
+      color-mix(in srgb, var(--color-plum) 55%, transparent) 0%,
+      transparent 62%
+    );
+    pointer-events: none;
+  }
+
+  .shell {
+    position: relative;
+    z-index: 1;
+  }
+
+  .grid {
+    display: grid;
+    gap: clamp(2.5rem, 5vw, 4rem);
+    grid-template-columns: 1fr;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.85rem;
+    text-decoration: none;
+    color: var(--color-on-ink);
+  }
+
+  .brand-name {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 1.6rem;
+    font-weight: 500;
+    line-height: 1;
+  }
+
+  .brand-role {
+    display: block;
+    margin-top: 0.35rem;
+    font-size: 0.6rem;
+    font-weight: 600;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    color: var(--color-gold-soft);
+  }
+
+  .brand-note {
+    margin-top: 1.5rem;
+    max-width: 32ch;
+    font-size: 0.95rem;
+  }
+
+  .social {
+    display: flex;
+    gap: 1.25rem;
+    margin-top: 1.75rem;
+  }
+
+  .social a {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--color-gold-soft);
+    transition: color 0.35s var(--ease-out-expo);
+  }
+
+  .social a:hover {
+    color: var(--color-on-ink);
+  }
+
+  .col-title {
+    font-family: var(--font-sans);
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--color-gold-soft);
+    margin-bottom: 1.25rem;
+  }
+
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  .col a {
+    font-size: 0.92rem;
+    text-decoration: none;
+    color: var(--color-on-ink-muted);
+    transition: color 0.3s var(--ease-out-expo);
+  }
+
+  .col a:hover {
+    color: var(--color-gold-soft);
+  }
+
+  .contacts li {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+
+  .contacts span {
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: color-mix(in srgb, var(--color-on-ink-muted) 75%, transparent);
+  }
+
+  .contacts p {
+    font-size: 0.92rem;
+    color: var(--color-on-ink-muted);
+  }
+
+  .messengers {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1.5rem;
+  }
+
+  .messengers a {
+    padding: 0.45rem 1rem;
+    border: 1px solid var(--color-ink-line);
+    border-radius: 999px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--color-on-ink-muted);
+    transition:
+      border-color 0.35s var(--ease-out-expo),
+      color 0.35s var(--ease-out-expo);
+  }
+
+  .messengers a:hover {
+    border-color: var(--color-gold);
+    color: var(--color-gold-soft);
+  }
+
+  .rule {
+    margin-block: clamp(2.5rem, 5vw, 4rem) 1.75rem;
+  }
+
+  .bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    font-size: 0.8rem;
+    color: var(--color-on-ink-muted);
+  }
+
+  .credit a {
+    color: var(--color-gold-soft);
+    text-decoration: none;
+  }
+
+  .credit a:hover {
+    text-decoration: underline;
+  }
+
+  @media (min-width: 640px) {
+    .grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .grid {
+      grid-template-columns: 1.6fr 1fr 1fr 1.1fr;
+    }
+    .col-brand {
+      padding-right: 2rem;
+    }
+  }
+</style>

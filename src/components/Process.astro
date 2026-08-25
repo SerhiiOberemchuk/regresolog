@@ -1,0 +1,175 @@
+---
+import { PROCESS_STEPS } from "../data/content";
+---
+
+<section id="process" class="process on-ink" data-process>
+  <div class="process-inner">
+    <header class="shell head">
+      <p class="kicker" data-reveal="fade">02 — Сеанс</p>
+      <h2 class="display-l" data-reveal="line">
+        <span>Як проходить</span>
+        <span>сеанс</span>
+      </h2>
+      <p class="lead" data-reveal="up">
+        Чотири етапи. Ви весь час у свідомості й можете зупинити процес будь-якої миті.
+      </p>
+    </header>
+
+    <div class="track-wrap">
+      <ol class="track" data-process-track>
+        {
+          PROCESS_STEPS.map((step) => (
+            <li class="step">
+              <span class="step-n">{step.n}</span>
+              <h3 class="display-m">{step.title}</h3>
+              <p>{step.text}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+
+    <div class="progress" aria-hidden="true">
+      <span data-process-progress></span>
+    </div>
+  </div>
+</section>
+
+<style>
+  .process {
+    position: relative;
+    overflow: hidden;
+    padding-block: clamp(5rem, 12vw, 8rem);
+  }
+
+  .process-inner {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(2.5rem, 5vw, 4rem);
+  }
+
+  .head .kicker {
+    margin-bottom: 1.5rem;
+  }
+
+  .head .lead {
+    max-width: 44ch;
+    margin-top: 1.5rem;
+  }
+
+  .track-wrap {
+    overflow: hidden;
+  }
+
+  .track {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    background: var(--color-ink-line);
+    border-block: 1px solid var(--color-ink-line);
+  }
+
+  .step {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: clamp(1.75rem, 5vw, 2.5rem) clamp(1.25rem, 5vw, 4rem);
+    background: var(--color-ink);
+  }
+
+  .step-n {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.24em;
+    color: var(--color-gold);
+  }
+
+  .step h3 {
+    color: var(--color-on-ink);
+  }
+
+  .step p {
+    font-size: 0.97rem;
+    line-height: 1.65;
+    color: var(--color-on-ink-muted);
+  }
+
+  .progress {
+    display: none;
+    width: 100%;
+    height: 1px;
+    background: var(--color-ink-line);
+  }
+
+  .progress span {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: var(--color-gold);
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+
+  /* --- Десктоп: секція пінується, кроки їдуть горизонтально --- */
+  @media (min-width: 1024px) {
+    .process {
+      min-height: 100svh;
+      display: flex;
+      align-items: center;
+      padding-block: clamp(4rem, 8vh, 7rem);
+    }
+
+    .process-inner {
+      width: 100%;
+      gap: clamp(3rem, 6vh, 4.5rem);
+    }
+
+    .track {
+      flex-direction: row;
+      align-items: stretch;
+      gap: 0;
+      width: max-content;
+      background: none;
+      border: 0;
+      /* Перша картка стартує від тієї ж лівої лінії, що й заголовок */
+      padding-left: max(clamp(1.25rem, 5vw, 4rem), calc((100vw - 82rem) / 2 + 4rem));
+      padding-right: 12vw;
+      will-change: transform;
+    }
+
+    .step {
+      width: min(30vw, 26rem);
+      padding: 2.5rem 2.75rem;
+      border-left: 1px solid var(--color-ink-line);
+      background: none;
+    }
+
+    .step:last-child {
+      border-right: 1px solid var(--color-ink-line);
+    }
+
+    .progress {
+      display: block;
+      width: min(82rem, 100% - 2rem);
+      margin-inline: auto;
+    }
+  }
+
+  /* Без пінування (reduced motion) секція не має розтягуватись на весь екран */
+  @media (prefers-reduced-motion: reduce) {
+    .process {
+      min-height: 0;
+    }
+    .track {
+      flex-direction: column;
+      width: auto;
+      padding: 0;
+    }
+    .step {
+      width: auto;
+    }
+  }
+</style>

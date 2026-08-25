@@ -1,0 +1,157 @@
+---
+import { Image } from "astro:assets";
+import serene from "../assets/serene.png";
+import { RESULTS } from "../data/content";
+---
+
+<section id="results" class="results">
+  <div class="shell">
+    <header class="head">
+      <p class="kicker" data-reveal="fade">03 — Результат</p>
+      <h2 class="display-l" data-reveal="line">
+        <span>Що ви можете</span>
+        <span>відчути після</span>
+      </h2>
+      <p class="lead" data-reveal="up">
+        Регресивна терапія працює не лише з симптомом, а з його глибинною причиною —
+        тому зміни часто відчуваються і на емоційному, і на поведінковому рівні.
+      </p>
+    </header>
+
+    <div class="body">
+      <figure class="visual" data-reveal="fade">
+        <Image
+          src={serene}
+          alt="Спокійний стан після сеансу регресивної терапії"
+          widths={[420, 640, 900]}
+          sizes="(min-width: 1024px) 28rem, 90vw"
+          loading="lazy"
+          data-parallax="6"
+        />
+      </figure>
+
+      <ul class="list" data-stagger>
+        {
+          RESULTS.map((item) => (
+            <li data-stagger-item>
+              <svg viewBox="0 0 16 16" aria-hidden="true" class="tick">
+                <path
+                  d="M3 8.4 6.2 11.6 13 4.8"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+              <span>{item}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <blockquote class="quote" data-reveal="up">
+      <p>
+        Регресивна терапія не повертає вас у минуле заради минулого. Вона допомагає
+        змінити те, як минуле продовжує впливати на ваше сьогодення.
+      </p>
+    </blockquote>
+  </div>
+</section>
+
+<style>
+  .results {
+    padding-block: clamp(5rem, 12vw, 9rem);
+    background: var(--color-paper);
+  }
+
+  .head .kicker {
+    margin-bottom: 1.5rem;
+  }
+
+  .head .lead {
+    max-width: 48ch;
+    margin-top: 1.5rem;
+  }
+
+  .body {
+    display: grid;
+    gap: clamp(2.5rem, 5vw, 4rem);
+    align-items: start;
+    margin-top: clamp(3rem, 6vw, 4.5rem);
+  }
+
+  .visual {
+    margin: 0;
+    overflow: hidden;
+    border-radius: 1.5rem;
+  }
+
+  .visual :global(img) {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    /* Тепліший тон, щоб знімок не випадав із палітри «паперу» */
+    filter: sepia(0.16) saturate(0.9) contrast(1.02);
+  }
+
+  .list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    padding-block: 1.05rem;
+    border-top: 1px solid var(--color-paper-line);
+    font-size: 1.02rem;
+    line-height: 1.5;
+  }
+
+  .list li:first-child {
+    border-top: 0;
+    padding-top: 0;
+  }
+
+  .tick {
+    flex: 0 0 auto;
+    width: 1.1rem;
+    height: 1.1rem;
+    margin-top: 0.28rem;
+    color: var(--color-gold-ink);
+  }
+
+  .quote {
+    margin: clamp(4rem, 8vw, 6rem) 0 0;
+    padding: clamp(2rem, 5vw, 3.5rem);
+    background: var(--color-ink);
+    border-radius: 1.5rem;
+    text-align: center;
+  }
+
+  .quote p {
+    max-width: 30ch;
+    margin-inline: auto;
+    font-family: var(--font-display);
+    font-size: clamp(1.5rem, 3.2vw, 2.4rem);
+    font-style: italic;
+    line-height: 1.28;
+    color: var(--color-on-ink);
+  }
+
+  @media (min-width: 1024px) {
+    .body {
+      grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+      gap: clamp(3rem, 6vw, 5rem);
+    }
+    .visual {
+      position: sticky;
+      top: 7rem;
+    }
+  }
+</style>

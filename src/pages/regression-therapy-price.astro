@@ -1,0 +1,208 @@
+---
+import Base from "../layouts/Base.astro";
+import PageHero from "../components/PageHero.astro";
+import { SERVICES } from "../data/content";
+import { BRAND, ROLE, abs } from "../consts.mjs";
+
+const path = "/regression-therapy-price";
+const title = "Ціни на регресивну терапію | Раїса Оберемчук";
+const description =
+  "Актуальні ціни на регресивну терапію та регресивний гіпноз онлайн: консультація 800 ₴, повноцінний сеанс регресії 3 600 ₴, терапія свідомості 9 800 ₴.";
+
+const schema = [
+  {
+    "@context": "https://schema.org",
+    "@type": "OfferCatalog",
+    name: "Ціни на регресивну терапію",
+    url: abs(path),
+    provider: { "@type": "Person", name: BRAND, jobTitle: ROLE },
+    itemListElement: SERVICES.map((service) => ({
+      "@type": "Offer",
+      name: service.name,
+      price: String(service.price),
+      priceCurrency: "UAH",
+      availability: "https://schema.org/InStock",
+      url: abs(path),
+      itemOffered: {
+        "@type": "Service",
+        name: service.name,
+        description: service.summary,
+        serviceType: "Регресивна терапія онлайн",
+      },
+    })),
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Головна", item: abs("/") },
+      { "@type": "ListItem", position: 2, name: "Ціни на регресивну терапію", item: abs(path) },
+    ],
+  },
+];
+---
+
+<Base title={title} description={description} path={path} ogType="article" schema={schema}>
+  <PageHero
+    kicker="Вартість"
+    title="Ціни на регресивну терапію"
+    lead="Формат роботи та оптимальна глибина сеансу підбираються індивідуально залежно від вашого запиту. Нижче — актуальна вартість усіх послуг."
+    crumbs={[{ label: "Головна", href: "/" }, { label: "Ціни" }]}
+  />
+
+  <section class="page-body">
+    <div class="shell">
+      <div class="table-wrap">
+        <table>
+          <caption class="sr-only">Вартість послуг регресивної терапії</caption>
+          <thead>
+            <tr>
+              <th scope="col">Послуга</th>
+              <th scope="col">Тривалість</th>
+              <th scope="col" class="right">Вартість</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              SERVICES.map((service) => (
+                <tr>
+                  <th scope="row">
+                    <span class="name">{service.name}</span>
+                    <span class="sum">{service.summary}</span>
+                  </th>
+                  <td class="duration">{service.duration}</td>
+                  <td class="right price">{service.priceLabel}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <div class="prose notes">
+        <h2>Що впливає на вибір формату</h2>
+        <p>
+          Якщо ви ще не працювали з регресією, найкраще почати з консультації: за
+          30 хвилин ми перевіримо гіпнабельність, розберемо запит і зрозуміємо, чи
+          достатньо буде одного сеансу, чи тема потребує послідовної роботи.
+        </p>
+        <p>
+          Один запит зазвичай опрацьовується за 1–2 сеанси. Якщо тем кілька і вони
+          пов'язані між собою — раціональніше взяти «Терапію свідомості»: три сеанси
+          протягом трьох місяців із супроводом між зустрічами.
+        </p>
+
+        <h2>Оплата і запис</h2>
+        <p>
+          Запис відбувається через <a href="/#contact">форму на сайті</a> або
+          месенджери. Час узгоджуємо індивідуально, працюю Пн–Пт з 10:00 до 19:00 за
+          київським часом.
+        </p>
+        <p>
+          Потрібен інший формат або програма під конкретну ситуацію — напишіть, і ми
+          підберемо рішення.
+        </p>
+      </div>
+
+      <a href="/#contact" class="btn btn-gold">Записатися на сеанс</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .page-body {
+    padding-block: clamp(3.5rem, 8vw, 6rem);
+    background: var(--color-paper);
+  }
+
+  .shell {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: clamp(2.5rem, 5vw, 4rem);
+  }
+
+  .table-wrap {
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    min-width: 34rem;
+    border-collapse: collapse;
+    text-align: left;
+  }
+
+  thead th {
+    padding-bottom: 0.9rem;
+    border-bottom: 1px solid var(--color-on-paper);
+    font-family: var(--font-sans);
+    font-size: 0.66rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--color-on-paper);
+  }
+
+  tbody th,
+  tbody td {
+    padding-block: clamp(1.25rem, 2.5vw, 1.6rem);
+    border-bottom: 1px solid var(--color-paper-line);
+    vertical-align: top;
+    font-weight: 400;
+  }
+
+  tbody th {
+    padding-right: 1.5rem;
+  }
+
+  .name {
+    display: block;
+    font-family: var(--font-display);
+    font-size: clamp(1.2rem, 2vw, 1.5rem);
+    line-height: 1.2;
+  }
+
+  .sum {
+    display: block;
+    max-width: 42ch;
+    margin-top: 0.4rem;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    color: var(--color-on-paper-muted);
+  }
+
+  .duration {
+    white-space: nowrap;
+    font-size: 0.82rem;
+    letter-spacing: 0.06em;
+    color: var(--color-on-paper-muted);
+  }
+
+  .right {
+    text-align: right;
+  }
+
+  .price {
+    font-family: var(--font-display);
+    font-size: clamp(1.4rem, 2.6vw, 1.9rem);
+    white-space: nowrap;
+    color: var(--color-gold-ink);
+  }
+
+  .notes :global(h2:first-child) {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+</style>

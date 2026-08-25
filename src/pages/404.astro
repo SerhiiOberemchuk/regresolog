@@ -1,0 +1,142 @@
+---
+import Base from "../layouts/Base.astro";
+
+const links = [
+  { label: "Про метод регресивної терапії", href: "/#method" },
+  { label: "Як проходить сеанс", href: "/#process" },
+  { label: "Ціни на терапію", href: "/regression-therapy-price" },
+  { label: "Регресивний гіпноз онлайн", href: "/regression-hypnosis-online" },
+  { label: "Безпека і протипоказання", href: "/regression-therapy-safety" },
+  { label: "Записатися на сеанс", href: "/#contact" },
+];
+---
+
+<Base
+  title="Сторінку не знайдено | Раїса Оберемчук"
+  description="Такої сторінки не існує. Скористайтеся навігацією, щоб знайти потрібний розділ."
+  path="/404"
+  noindex
+>
+  <section class="nf on-ink">
+    <div class="glow" aria-hidden="true"></div>
+    <div class="shell inner">
+      <div class="text">
+        <p class="kicker">Помилка 404</p>
+        <h1 class="display-xl">404</h1>
+        <p class="lead">
+          Такої сторінки немає — можливо, посилання застаріло або в адресі є
+          помилка. Ось те, що шукають найчастіше.
+        </p>
+        <a href="/" class="btn btn-gold home">На головну</a>
+      </div>
+
+      <nav class="links" aria-label="Корисні посилання">
+        <ol>
+          {
+            links.map((link, i) => (
+              <li>
+                <a href={link.href}>
+                  <span class="n">{String(i + 1).padStart(2, "0")}</span>
+                  <span>{link.label}</span>
+                </a>
+              </li>
+            ))
+          }
+        </ol>
+      </nav>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .nf {
+    position: relative;
+    display: grid;
+    align-items: center;
+    min-height: 100svh;
+    overflow: hidden;
+    padding-block: 8rem 4rem;
+  }
+
+  .glow {
+    position: absolute;
+    right: -5%;
+    top: -25%;
+    width: min(100vw, 50rem);
+    aspect-ratio: 1;
+    background: radial-gradient(
+      circle,
+      color-mix(in srgb, var(--color-plum) 65%, transparent) 0%,
+      transparent 65%
+    );
+    pointer-events: none;
+  }
+
+  .inner {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    gap: clamp(2.5rem, 5vw, 4rem);
+    align-items: center;
+  }
+
+  .kicker {
+    margin-bottom: 1.25rem;
+  }
+
+  h1 {
+    color: var(--color-gold-soft);
+  }
+
+  .lead {
+    max-width: 42ch;
+    margin-top: 1.5rem;
+  }
+
+  .home {
+    margin-top: 2rem;
+  }
+
+  .links ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .links li {
+    border-top: 1px solid var(--color-ink-line);
+  }
+
+  .links li:last-child {
+    border-bottom: 1px solid var(--color-ink-line);
+  }
+
+  .links a {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    padding-block: 1.05rem;
+    font-size: 1.02rem;
+    text-decoration: none;
+    color: var(--color-on-ink-muted);
+    transition: color 0.35s var(--ease-out-expo);
+  }
+
+  .links a:hover {
+    color: var(--color-gold-soft);
+  }
+
+  .n {
+    font-size: 0.66rem;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    color: var(--color-gold);
+  }
+
+  @media (min-width: 900px) {
+    .inner {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
+      gap: clamp(3rem, 6vw, 5rem);
+    }
+  }
+</style>

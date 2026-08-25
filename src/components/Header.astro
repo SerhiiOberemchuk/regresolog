@@ -1,0 +1,307 @@
+---
+import { NAV, BRAND, ROLE } from "../consts.mjs";
+import Mark from "./Mark.astro";
+---
+
+<header data-header class="site-header">
+  <div class="shell bar">
+    <a href="/" class="brand" aria-label={`${BRAND} — ${ROLE}, головна сторінка`}>
+      <Mark size={34} />
+      <span class="brand-text">
+        <span class="brand-name">{BRAND}</span>
+        <span class="brand-role">{ROLE}</span>
+      </span>
+    </a>
+
+    <nav class="nav-desktop" aria-label="Головне меню">
+      {NAV.map((item) => <a href={item.href}>{item.label}</a>)}
+    </nav>
+
+    <div class="actions">
+      <a href="/#contact" class="btn btn-gold cta-desktop">Записатися</a>
+      <button
+        type="button"
+        class="burger"
+        data-menu-toggle
+        aria-label="Відкрити меню"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+      >
+        <span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div id="mobile-menu" class="mobile-menu" data-menu hidden>
+  <nav aria-label="Мобільне меню">
+    {
+      NAV.map((item, i) => (
+        <a href={item.href} style={`--i:${i}`}>
+          <span class="idx">{String(i + 1).padStart(2, "0")}</span>
+          {item.label}
+        </a>
+      ))
+    }
+  </nav>
+  <a href="/#contact" class="btn btn-gold mobile-cta">Записатися на сеанс</a>
+</div>
+
+<style>
+  .site-header {
+    position: fixed;
+    inset: 0 0 auto 0;
+    z-index: 60;
+    transition:
+      background-color 0.5s var(--ease-out-expo),
+      backdrop-filter 0.5s var(--ease-out-expo),
+      border-color 0.5s var(--ease-out-expo),
+      transform 0.5s var(--ease-out-expo);
+    border-bottom: 1px solid transparent;
+  }
+
+  .site-header.is-solid {
+    background: color-mix(in srgb, var(--color-ink) 82%, transparent);
+    backdrop-filter: blur(14px) saturate(140%);
+    border-bottom-color: var(--color-ink-line);
+  }
+
+  .site-header.is-hidden {
+    transform: translateY(-100%);
+  }
+
+  /* Меню відкрите — хедер не має ховатись під час скролу */
+  :global(body.menu-open) .site-header {
+    transform: none;
+  }
+
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+    padding-block: 1.1rem;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    text-decoration: none;
+    color: var(--color-on-ink);
+  }
+
+  .brand-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1;
+  }
+
+  .brand-name {
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+  }
+
+  .brand-role {
+    margin-top: 0.28rem;
+    font-size: 0.58rem;
+    font-weight: 600;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    color: var(--color-gold-soft);
+  }
+
+  .nav-desktop {
+    display: none;
+    gap: 2.25rem;
+  }
+
+  .nav-desktop a {
+    position: relative;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--color-on-ink-muted);
+    transition: color 0.35s var(--ease-out-expo);
+  }
+
+  .nav-desktop a::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -0.4rem;
+    width: 100%;
+    height: 1px;
+    background: var(--color-gold);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.45s var(--ease-out-expo);
+  }
+
+  .nav-desktop a:hover {
+    color: var(--color-on-ink);
+  }
+
+  .nav-desktop a:hover::after {
+    transform: scaleX(1);
+  }
+
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .cta-desktop {
+    display: none;
+    padding: 0.7rem 1.5rem;
+    font-size: 0.72rem;
+  }
+
+  .burger {
+    position: relative;
+    width: 2.75rem;
+    height: 2.75rem;
+    display: grid;
+    place-content: center;
+    gap: 0.4rem;
+    background: none;
+    border: 1px solid var(--color-ink-line);
+    border-radius: 999px;
+    cursor: pointer;
+  }
+
+  .burger span {
+    display: block;
+    width: 1.05rem;
+    height: 1px;
+    background: var(--color-on-ink);
+    transition: transform 0.4s var(--ease-out-expo);
+  }
+
+  :global(body.menu-open) .burger span:first-child {
+    transform: translateY(0.2rem) rotate(45deg);
+  }
+
+  :global(body.menu-open) .burger span:last-child {
+    transform: translateY(-0.2rem) rotate(-45deg);
+  }
+
+  /* --- Мобільне меню --- */
+  .mobile-menu {
+    position: fixed;
+    inset: 0;
+    z-index: 55;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2.5rem;
+    padding: 6rem clamp(1.25rem, 6vw, 3rem) 3rem;
+    background: var(--color-ink);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.45s var(--ease-out-expo);
+  }
+
+  .mobile-menu[hidden] {
+    display: none;
+  }
+
+  .mobile-menu.is-open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .mobile-menu nav {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .mobile-menu nav a {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    padding-block: 1rem;
+    border-bottom: 1px solid var(--color-ink-line);
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 9vw, 3rem);
+    font-weight: 300;
+    text-decoration: none;
+    color: var(--color-on-ink);
+    opacity: 0;
+    transform: translateY(1rem);
+    transition:
+      opacity 0.5s var(--ease-out-expo),
+      transform 0.5s var(--ease-out-expo);
+    transition-delay: calc(var(--i) * 60ms + 80ms);
+  }
+
+  .mobile-menu.is-open nav a {
+    opacity: 1;
+    transform: none;
+  }
+
+  .mobile-menu .idx {
+    font-family: var(--font-sans);
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    color: var(--color-gold);
+  }
+
+  .mobile-cta {
+    align-self: flex-start;
+  }
+
+  @media (min-width: 1024px) {
+    .nav-desktop,
+    .cta-desktop {
+      display: flex;
+    }
+    .burger {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>("[data-menu-toggle]");
+  const menu = document.querySelector<HTMLElement>("[data-menu]");
+
+  if (toggle && menu) {
+    const setOpen = (open: boolean) => {
+      toggle.setAttribute("aria-expanded", String(open));
+      toggle.setAttribute("aria-label", open ? "Закрити меню" : "Відкрити меню");
+      document.body.classList.toggle("menu-open", open);
+      // Блокуємо прокрутку тіла, поки меню перекриває екран
+      document.body.style.overflow = open ? "hidden" : "";
+
+      if (open) {
+        menu.hidden = false;
+        requestAnimationFrame(() => menu.classList.add("is-open"));
+      } else {
+        menu.classList.remove("is-open");
+        setTimeout(() => {
+          if (!menu.classList.contains("is-open")) menu.hidden = true;
+        }, 450);
+      }
+    };
+
+    toggle.addEventListener("click", () =>
+      setOpen(toggle.getAttribute("aria-expanded") !== "true"),
+    );
+
+    // Клік по пункту — закриваємо, щоб якірний перехід було видно
+    menu.querySelectorAll("a").forEach((link) =>
+      link.addEventListener("click", () => setOpen(false)),
+    );
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && menu.classList.contains("is-open")) setOpen(false);
+    });
+  }
+</script>

@@ -1,0 +1,110 @@
+---
+import Base from "../layouts/Base.astro";
+import Hero from "../components/Hero.astro";
+import Method from "../components/Method.astro";
+import Process from "../components/Process.astro";
+import Results from "../components/Results.astro";
+import Cases from "../components/Cases.astro";
+import Preparation from "../components/Preparation.astro";
+import Prices from "../components/Prices.astro";
+import Faq from "../components/Faq.astro";
+import Contact from "../components/Contact.astro";
+import { SERVICES, FAQ } from "../data/content";
+import { BRAND, BRAND_LEGACY, ROLE, CONTACTS, SOCIAL, OG_IMAGE, abs } from "../consts.mjs";
+
+const title = "Регресивний гіпноз онлайн — Раїса Оберемчук, регресолог";
+const description =
+  "Регресивний гіпноз онлайн з Раїсою Оберемчук: індивідуальні сеанси регресивної терапії для роботи з тривогою, емоційними блоками та повторюваними життєвими сценаріями.";
+
+const schema = [
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: BRAND,
+    alternateName: BRAND_LEGACY,
+    url: abs("/"),
+    inLanguage: "uk-UA",
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    name: BRAND,
+    alternateName: "Raisa Oberemchuk",
+    jobTitle: `${ROLE}, регресивний терапевт`,
+    url: abs("/"),
+    image: abs(OG_IMAGE),
+    email: CONTACTS.email,
+    telephone: CONTACTS.phone,
+    sameAs: SOCIAL,
+    knowsLanguage: ["uk"],
+    worksFor: { "@type": "ProfessionalService", name: BRAND, url: abs("/") },
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "ProfessionalService",
+    name: BRAND,
+    alternateName: BRAND_LEGACY,
+    url: abs("/"),
+    image: abs(OG_IMAGE),
+    description:
+      "Онлайн-сеанси регресивного гіпнозу та регресивної терапії з Раїсою Оберемчук.",
+    areaServed: { "@type": "Country", name: "Україна" },
+    availableLanguage: ["uk"],
+    email: CONTACTS.email,
+    telephone: CONTACTS.phone,
+    priceRange: "800–9800 UAH",
+    sameAs: SOCIAL,
+    founder: { "@type": "Person", name: BRAND },
+    openingHoursSpecification: {
+      "@type": "OpeningHoursSpecification",
+      dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+      opens: "10:00",
+      closes: "19:00",
+    },
+    hasOfferCatalog: {
+      "@type": "OfferCatalog",
+      name: "Послуги регресивної терапії",
+      itemListElement: SERVICES.map((service) => ({
+        "@type": "Offer",
+        itemOffered: {
+          "@type": "Service",
+          name: service.name,
+          serviceType: "Регресивна терапія онлайн",
+          areaServed: "Україна",
+        },
+        price: String(service.price),
+        priceCurrency: "UAH",
+        availability: "https://schema.org/InStock",
+        url: abs("/regression-therapy-price"),
+      })),
+    },
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: FAQ.map((item) => ({
+      "@type": "Question",
+      name: item.q,
+      acceptedAnswer: { "@type": "Answer", text: item.a },
+    })),
+  },
+];
+---
+
+<Base
+  title={title}
+  description={description}
+  path="/"
+  keywords="регресивний гіпноз онлайн, регресивна терапія онлайн, регресологія, регресолог Раїса Оберемчук, онлайн сеанс регресії, регресія"
+  schema={schema}
+>
+  <Hero />
+  <Method />
+  <Process />
+  <Results />
+  <Cases />
+  <Preparation />
+  <Prices />
+  <Faq />
+  <Contact />
+</Base>

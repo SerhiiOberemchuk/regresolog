@@ -1,0 +1,363 @@
+---
+import { Image } from "astro:assets";
+import portrait from "../assets/raisa-portrait.jpeg";
+import { BRAND, ROLE } from "../consts.mjs";
+---
+
+<section class="hero on-ink" data-intro>
+  {/* CSS-градієнт лежить під канвасом: якщо WebGL недоступний — сцена ціла */}
+  <div class="hero-bg" aria-hidden="true"></div>
+  <canvas class="hero-canvas" data-memory-field aria-hidden="true"></canvas>
+
+  <div class="shell hero-inner">
+    <div class="hero-text">
+      <p class="kicker" data-reveal="fade">Онлайн-практика регресивної терапії</p>
+
+      <h1 class="display-xl" data-reveal="line">
+        <span class="h1-line">Регресивний</span>
+        <span class="h1-line">гіпноз <em>онлайн</em></span>
+      </h1>
+
+      <p class="who" data-reveal="up">
+        <span class="who-name">{BRAND}</span>
+        <span class="who-sep" aria-hidden="true"></span>
+        <span class="who-role">{ROLE} з 10-річною практикою</span>
+      </p>
+
+      <p class="lead hero-lead" data-reveal="up">
+        Допомагаю дістатися до глибинних причин внутрішніх блоків, повторюваних
+        життєвих сценаріїв і емоційних напружень — щоб повернути вам ясність,
+        опору та відчуття цілісності.
+      </p>
+
+      <div class="hero-cta" data-reveal="up">
+        <a href="/#contact" class="btn btn-gold">Записатися на сеанс</a>
+        <a href="/#method" class="btn btn-ghost">Про метод</a>
+      </div>
+    </div>
+
+    <figure class="hero-portrait" data-reveal="fade">
+      <div class="portrait-frame">
+        <Image
+          src={portrait}
+          alt={`${BRAND} — ${ROLE.toLowerCase()}, онлайн-сеанси регресивної терапії`}
+          widths={[420, 640, 860]}
+          sizes="(min-width: 1024px) 32rem, 78vw"
+          loading="eager"
+          fetchpriority="high"
+          data-parallax="8"
+        />
+      </div>
+      <figcaption class="sr-only">{BRAND}, {ROLE.toLowerCase()}</figcaption>
+    </figure>
+  </div>
+
+  <div class="shell hero-stats">
+    <dl>
+      <div data-reveal="up">
+        <dt>Клієнтів відзначають зміни</dt>
+        <dd><span data-count="95">95</span>%</dd>
+      </div>
+      <div data-reveal="up">
+        <dt>Років у регресивній терапії</dt>
+        <dd><span data-count="10">10</span>+</dd>
+      </div>
+      <div data-reveal="up">
+        <dt>Формат роботи</dt>
+        <dd class="dd-word">Онлайн</dd>
+      </div>
+    </dl>
+  </div>
+
+  <a href="#method" class="scroll-cue" aria-label="Гортати до розділу про метод">
+    <span></span>
+  </a>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: clamp(2rem, 4vw, 3rem);
+    min-height: 100svh;
+    padding-block: clamp(6.5rem, 11vh, 8.5rem) clamp(2rem, 4vh, 3rem);
+    overflow: hidden;
+  }
+
+  .hero-bg,
+  .hero-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .hero-bg {
+    background:
+      radial-gradient(
+        ellipse 70% 55% at 72% 38%,
+        color-mix(in srgb, var(--color-plum) 78%, transparent) 0%,
+        transparent 70%
+      ),
+      var(--color-ink);
+  }
+
+  .hero-canvas {
+    opacity: 0;
+    transition: opacity 1.4s ease;
+  }
+
+  .hero-canvas.is-live {
+    opacity: 1;
+  }
+
+  .hero-inner {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    gap: clamp(2.5rem, 6vw, 4rem);
+    align-items: center;
+  }
+
+  .kicker {
+    margin-bottom: 1.25rem;
+  }
+
+  h1 {
+    color: var(--color-on-ink);
+  }
+
+  .h1-line {
+    display: block;
+  }
+
+  h1 em {
+    font-style: italic;
+    color: var(--color-gold-soft);
+  }
+
+  .who {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.9rem;
+    margin-top: 1.5rem;
+  }
+
+  .who-name {
+    font-family: var(--font-display);
+    font-size: clamp(1.4rem, 2.4vw, 1.9rem);
+    color: var(--color-on-ink);
+  }
+
+  .who-sep {
+    width: 2.5rem;
+    height: 1px;
+    background: var(--color-gold);
+  }
+
+  .who-role {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--color-on-ink-muted);
+  }
+
+  .hero-lead {
+    max-width: 46ch;
+    margin-top: 1.25rem;
+  }
+
+  /* На вузьких екранах кнопки різної довжини виглядають випадково —
+     розтягуємо на всю ширину, щоб пара читалась як свідома пара */
+  .hero-cta {
+    display: grid;
+    gap: 0.75rem;
+    margin-top: 2rem;
+  }
+
+  @media (min-width: 520px) {
+    .hero-cta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+    }
+  }
+
+  /* --- Портрет --- */
+  .hero-portrait {
+    margin: 0;
+    justify-self: center;
+    width: min(100%, 26rem);
+  }
+
+  .portrait-frame {
+    position: relative;
+    overflow: hidden;
+    /* Арка: класичний портретний прийом, і водночас рима до кіл у знаку */
+    border-radius: 999px 999px 1.25rem 1.25rem;
+    box-shadow: 0 40px 90px -30px rgb(0 0 0 / 0.75);
+  }
+
+  .portrait-frame :global(img) {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 732 / 1089;
+    object-fit: cover;
+    /* Знімок знято на світлому тлі — трохи гасимо, щоб не бив по очах на ink */
+    filter: saturate(0.92) contrast(1.03) brightness(0.96);
+  }
+
+  /* Низ портрета розчиняється в тлі замість того, щоб різко обриватись */
+  .portrait-frame::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(
+      to top,
+      var(--color-ink) 0%,
+      color-mix(in srgb, var(--color-ink) 45%, transparent) 14%,
+      transparent 38%
+    );
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.09);
+    pointer-events: none;
+  }
+
+  /* --- Статистика --- */
+  .hero-stats {
+    position: relative;
+    z-index: 2;
+  }
+
+  .hero-stats dl {
+    display: grid;
+    gap: 1px;
+    margin: 0;
+    background: var(--color-ink-line);
+    border-block: 1px solid var(--color-ink-line);
+  }
+
+  .hero-stats dl > div {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 0.35rem;
+    padding: 1.15rem clamp(0rem, 2vw, 1.5rem);
+    background: var(--color-ink);
+  }
+
+  .hero-stats dt {
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--color-on-ink-muted);
+  }
+
+  .hero-stats dd {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(2.2rem, 4vw, 3.2rem);
+    line-height: 1;
+    color: var(--color-gold-soft);
+  }
+
+  .dd-word {
+    font-size: clamp(1.8rem, 3vw, 2.6rem);
+  }
+
+  /* --- Підказка скролу --- */
+  .scroll-cue {
+    position: absolute;
+    left: 50%;
+    bottom: 1.25rem;
+    z-index: 2;
+    translate: -50% 0;
+    width: 1.5rem;
+    height: 2.5rem;
+    border: 1px solid var(--color-ink-line);
+    border-radius: 999px;
+    display: none;
+    place-content: center;
+  }
+
+  .scroll-cue span {
+    display: block;
+    width: 2px;
+    height: 0.45rem;
+    border-radius: 2px;
+    background: var(--color-gold);
+    animation: cue 2s var(--ease-out-expo) infinite;
+  }
+
+  @keyframes cue {
+    0% {
+      transform: translateY(-0.35rem);
+      opacity: 0;
+    }
+    35% {
+      opacity: 1;
+    }
+    100% {
+      transform: translateY(0.45rem);
+      opacity: 0;
+    }
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  @media (min-width: 640px) {
+    .hero-stats dl {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .hero-inner {
+      grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+    }
+    .hero-portrait {
+      justify-self: end;
+      width: auto;
+    }
+
+    /* Висота ведена від вьюпорта, ширина — від пропорції.
+       Так герой разом зі статистикою завжди вкладається в перший екран. */
+    .portrait-frame {
+      height: min(50svh, 31rem);
+      aspect-ratio: 3 / 4;
+    }
+
+    .portrait-frame :global(img) {
+      height: 100%;
+      aspect-ratio: auto;
+      object-position: 50% 18%;
+    }
+    .scroll-cue {
+      display: grid;
+    }
+  }
+</style>
+
+<script>
+  import { initMemoryField } from "../scripts/memory-field";
+
+  const canvas = document.querySelector<HTMLCanvasElement>("[data-memory-field]");
+  if (canvas) {
+    initMemoryField(canvas);
+    // Проявляємо тільки після першого кадру — інакше на секунду видно чорний прямокутник
+    requestAnimationFrame(() => canvas.classList.add("is-live"));
+  }
+</script>

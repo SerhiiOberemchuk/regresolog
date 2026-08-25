@@ -1,0 +1,116 @@
+---
+import Base from "../layouts/Base.astro";
+import PageHero from "../components/PageHero.astro";
+import { CONTACTS, LAST_CONTENT_UPDATE, abs } from "../consts.mjs";
+
+const path = "/privacy";
+const title = "Політика конфіденційності | Раїса Оберемчук";
+const description =
+  "Як обробляються персональні дані, які ви залишаєте на сайті: збір, використання, захист і конфіденційність сеансів.";
+
+const sections = [
+  {
+    title: "Збір інформації",
+    body: [
+      "Ми збираємо лише ту інформацію, яку ви добровільно залишаєте через форму зворотного зв'язку або під час комунікації з нами: ім'я, email, телефон і зміст повідомлення.",
+    ],
+  },
+  {
+    title: "Використання інформації",
+    body: [
+      "Дані використовуються для відповіді на ваші запити, організації консультацій, запису на сеанси та покращення якості сервісу. Ми не продаємо і не передаємо ваші дані третім особам для маркетингових цілей.",
+    ],
+  },
+  {
+    title: "Захист інформації",
+    body: [
+      "Ми вживаємо організаційних і технічних заходів, щоб захистити ваші персональні дані від несанкціонованого доступу, зміни або втрати.",
+    ],
+  },
+  {
+    title: "Конфіденційність сеансів",
+    body: [
+      "Уся інформація, обговорена під час сеансів, залишається конфіденційною і не передається третім особам без вашої згоди, окрім випадків, передбачених законом.",
+    ],
+  },
+  {
+    title: "Cookies та аналітика",
+    body: [
+      "Сайт не використовує рекламні чи трекінгові cookies. Технічні дані можуть зберігатися вашим браузером локально для коректного відображення сторінок — ви можете змінити ці налаштування у своєму браузері.",
+    ],
+  },
+  {
+    title: "Ваші права",
+    body: [
+      "Ви маєте право запитати, які саме ваші дані ми зберігаємо, виправити їх або вимагати видалення. Для цього напишіть на вказану нижче адресу.",
+    ],
+  },
+];
+
+const schema = {
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  name: "Політика конфіденційності",
+  description,
+  url: abs(path),
+  inLanguage: "uk-UA",
+  dateModified: LAST_CONTENT_UPDATE,
+};
+---
+
+<Base title={title} description={description} path={path} schema={[schema]}>
+  <PageHero
+    kicker="Правова інформація"
+    title="Політика конфіденційності"
+    lead="Ця політика описує, як обробляються дані, які ви залишаєте на сайті."
+    crumbs={[{ label: "Головна", href: "/" }, { label: "Політика конфіденційності" }]}
+  />
+
+  <article class="page-body">
+    <div class="shell">
+      <p class="updated">Останнє оновлення: 25 серпня 2026</p>
+      <div class="prose">
+        {
+          sections.map((section, i) => (
+            <>
+              <h2>
+                {String(i + 1).padStart(2, "0")}. {section.title}
+              </h2>
+              {section.body.map((paragraph) => (
+                <p>{paragraph}</p>
+              ))}
+            </>
+          ))
+        }
+
+        <h2>{String(sections.length + 1).padStart(2, "0")}. Контакти</h2>
+        <p>
+          Якщо у вас є питання щодо обробки персональних даних, напишіть на
+          <a href={`mailto:${CONTACTS.email}`}>{CONTACTS.email}</a>.
+        </p>
+      </div>
+    </div>
+  </article>
+</Base>
+
+<style>
+  .page-body {
+    padding-block: clamp(3.5rem, 8vw, 6rem);
+    background: var(--color-paper);
+  }
+
+  .updated {
+    margin-bottom: 2.5rem;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--color-gold-ink);
+  }
+
+  .prose :global(h2:first-child) {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+  }
+</style>
