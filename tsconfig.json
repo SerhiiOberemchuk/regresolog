@@ -3,9 +3,9 @@
   "include": [".astro/types.d.ts", "**/*.ts", "**/*.astro", "**/*.mjs"],
   "exclude": ["dist", "node_modules"],
   "compilerOptions": {
-    "baseUrl": ".",
-    "paths": { "@/*": ["src/*"] },
-    "allowJs": true,
-    
+    // Без `baseUrl` (видалений у TypeScript 7) шляхи в `paths` рахуються
+    // від теки з tsconfig.json — тому "./src/*", а не "src/*".
+    "paths": { "@/*": ["./src/*"] },
+    "allowJs": true
   }
 }
