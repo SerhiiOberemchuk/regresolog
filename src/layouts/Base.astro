@@ -2,7 +2,8 @@
 import "../styles/global.css";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
-import { BRAND, OG_IMAGE, abs } from "../consts.mjs";
+import { BRAND, OG_IMAGE, GEO, LAST_CONTENT_UPDATE, abs } from "../consts.mjs";
+import { siteNodes, webPageNode, breadcrumbNode, type Crumb } from "../data/schema";
 
 interface Props {
   title: string;
@@ -13,7 +14,11 @@ interface Props {
   ogType?: "website" | "article";
   keywords?: string;
   noindex?: boolean;
-  /** Масив JSON-LD об'єктів. */
+  /** Хлібні крихти сторінки: йдуть і в BreadcrumbList, і в PageHero. */
+  crumbs?: Crumb[];
+  /** Головна — єдина сторінка зі `speakable` і без хлібних крихт. */
+  isHome?: boolean;
+  /** Додаткові JSON-LD вузли поверх базового графа (Service, Article, FAQPage…). */
   schema?: unknown[];
 }
 
@@ -25,15 +30,34 @@ const {
   ogType = "website",
   keywords,
   noindex = false,
+  crumbs,
+  isHome = false,
   schema = [],
 } = Astro.props;
 
 const canonical = abs(path);
 const ogImageUrl = abs(ogImage);
+
+/**
+ * Увесь JSON-LD сторінки — один `@graph` зі спільними `@id`.
+ * На noindex-сторінках розмітка не потрібна: вони не потрапляють в індекс,
+ * а зайві сутності лише розмивають граф.
+ */
+const graph = noindex
+  ? null
+  : {
+      "@context": "https://schema.org",
+      "@graph": [
+        ...siteNodes(),
+        webPageNode({ path, title, description, image: ogImage, crumbs, isHome }),
+        ...(crumbs?.length ? [breadcrumbNode(path, crumbs)] : []),
+        ...schema,
+      ],
+    };
 ---
 
 <!doctype html>
-<html lang="uk">
+<html lang={GEO.language}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -42,26 +66,59 @@ const ogImageUrl = abs(ogImage);
     <meta name="description" content={description} />
     {keywords && <meta name="keywords" content={keywords} />}
     <link rel="canonical" href={canonical} />
-    <link rel="alternate" hreflang="uk-UA" href={canonical} />
+
+    {/*
+      Сайт одномовний і націлений на україномовну аудиторію: uk-UA як основна
+      версія, uk як ширший фолбек, x-default на ту саму адресу — щоб Google не
+      шукав неіснуючих альтернатив і не підставляв автопереклад.
+    */}
+    <link rel="alternate" hreflang={GEO.hreflang} href={canonical} />
+    <link rel="alternate" hreflang={GEO.language} href={canonical} />
     <link rel="alternate" hreflang="x-default" href={canonical} />
-    {noindex && <meta name="robots" content="noindex, nofollow" />}
-    {!noindex && <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />}
+
+    {
+      noindex ? (
+        <meta name="robots" content="noindex, nofollow" />
+      ) : (
+        <meta
+          name="robots"
+          content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+        />
+      )
+    }
+
+    {/* Гео-таргетинг: практика працює на Україну, фізичної адреси немає — лише країна */}
+    <meta name="geo.region" content={GEO.countryCode} />
+    <meta name="geo.placename" content={GEO.country} />
+    <meta name="language" content="Ukrainian" />
+    <meta http-equiv="content-language" content={GEO.hreflang} />
 
     <meta property="og:type" content={ogType} />
     <meta property="og:site_name" content={BRAND} />
-    <meta property="og:locale" content="uk_UA" />
+    <meta property="og:locale" content={GEO.ogLocale} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:secure_url" content={ogImageUrl} />
+    <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content={BRAND} />
+    <meta property="og:image:alt" content={`${BRAND} — регресолог, онлайн-сеанси регресивної терапії`} />
+    {
+      ogType === "article" && (
+        <>
+          <meta property="article:author" content={BRAND} />
+          <meta property="article:modified_time" content={LAST_CONTENT_UPDATE} />
+        </>
+      )
+    }
 
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImageUrl} />
+    <meta name="twitter:image:alt" content={BRAND} />
 
     <meta name="theme-color" content="#0d0b14" />
     <meta name="author" content={BRAND} />
@@ -89,15 +146,7 @@ const ogImageUrl = abs(ogImage);
       crossorigin
     />
 
-    {
-      schema.length > 0 && (
-        <script
-          type="application/ld+json"
-          is:inline
-          set:html={JSON.stringify(schema.length === 1 ? schema[0] : schema)}
-        />
-      )
-    }
+    {graph && <script type="application/ld+json" is:inline set:html={JSON.stringify(graph)} />}
 
     <script is:inline>
       // Вмикає приховані стартові стани анімацій. Без цього класу CSS нічого

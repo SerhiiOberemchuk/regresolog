@@ -5,6 +5,7 @@
   "compilerOptions": {
     "baseUrl": ".",
     "paths": { "@/*": ["src/*"] },
-    "allowJs": true
+    "allowJs": true,
+    
   }
 }

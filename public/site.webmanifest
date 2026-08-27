@@ -1,7 +1,11 @@
 {
-  "name": "Раїса Оберемчук — регресолог",
+  "id": "/",
+  "name": "Раїса Оберемчук — регресолог онлайн",
   "short_name": "Регресолог",
-  "lang": "uk",
+  "description": "Онлайн-сеанси регресивної терапії та регресивного гіпнозу українською мовою.",
+  "lang": "uk-UA",
+  "dir": "ltr",
+  "categories": ["health", "lifestyle"],
   "icons": [
     { "src": "/android-chrome-192x192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "/android-chrome-512x512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
@@ -9,5 +13,6 @@
   "theme_color": "#0d0b14",
   "background_color": "#0d0b14",
   "display": "standalone",
+  "scope": "/",
   "start_url": "/"
 }

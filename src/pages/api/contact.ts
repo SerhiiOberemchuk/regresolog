@@ -1,20 +1,48 @@
 import type { APIRoute } from "astro";
-import nodemailer from "nodemailer";
-import { BRAND, CONTACTS, SITE_URL } from "../../consts.mjs";
+import { CONTACTS, SITE_URL, GEO } from "../../consts.mjs";
 
 // Єдиний маршрут сайту, що виконується на сервері. Решта сторінок — статичний HTML.
 export const prerender = false;
 
 const LIMITS = { name: 100, email: 100, phone: 20, message: 1000 } as const;
 
-/** Дані з форми йдуть у HTML листа — без екранування це готова HTML-ін'єкція. */
+/** Telegram інколи «підвисає» — без таймауту функція чекала б до ліміту платформи. */
+const TELEGRAM_TIMEOUT_MS = 8000;
+
+/**
+ * Найпростіший захист від сплеску спаму: одна доставлена заявка з IP на хвилину.
+ * Пам'ять живе в межах теплого інстансу, тому це страховка, а не гарантія —
+ * основну роботу роблять honeypot і перевірка часу заповнення.
+ */
+const RATE_WINDOW_MS = 60_000;
+const lastDelivered = new Map<string, number>();
+
+function isRateLimited(ip: string): boolean {
+  const previous = lastDelivered.get(ip);
+  return previous !== undefined && Date.now() - previous < RATE_WINDOW_MS;
+}
+
+/**
+ * Позначаємо IP лише після успішної доставки. Якщо Telegram відповів помилкою,
+ * людина має право одразу спробувати ще раз — інакше збій на нашому боці
+ * перетворюється на хвилину блокування для клієнта.
+ */
+function markDelivered(ip: string): void {
+  const now = Date.now();
+
+  // Прибираємо протухлі записи, щоб Map не ріс необмежено на довгоживучому інстансі
+  if (lastDelivered.size > 500) {
+    for (const [key, time] of lastDelivered) {
+      if (now - time > RATE_WINDOW_MS) lastDelivered.delete(key);
+    }
+  }
+
+  lastDelivered.set(ip, now);
+}
+
+/** Дані з форми йдуть у повідомлення з parse_mode: HTML — без екранування розмітка зламається. */
 function escapeHtml(value: string): string {
-  return value
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
+  return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 
 function isValidEmail(email: string): boolean {
@@ -28,7 +56,10 @@ function reply(body: object, status: number) {
   });
 }
 
-export const POST: APIRoute = async ({ request }) => {
+const env = (key: string): string | undefined =>
+  (import.meta.env as Record<string, string | undefined>)[key] ?? process.env[key];
+
+export const POST: APIRoute = async ({ request, clientAddress }) => {
   let payload: Record<string, string> = {};
   const contentType = request.headers.get("content-type") ?? "";
   // Форма має action/method, тож без JS браузер надішле form-encoded — приймаємо обидва формати
@@ -56,16 +87,17 @@ export const POST: APIRoute = async ({ request }) => {
     return isFormPost ? Response.redirect(`${SITE_URL}/dyakuyu`, 303) : reply({ ok: true }, 200);
   }
 
-  // Людина не заповнить чотири поля за три секунди
+  // Людина не заповнить три поля за три секунди
   if (stamp && Date.now() - stamp < 3000) {
     return reply({ error: "Спробуйте, будь ласка, ще раз." }, 429);
   }
 
-  if (!name || !email || !phone) {
-    return reply({ error: "Заповніть, будь ласка, обов'язкові поля." }, 400);
+  if (!name || !phone) {
+    return reply({ error: "Заповніть, будь ласка, ім'я та телефон." }, 400);
   }
 
-  if (!isValidEmail(email)) {
+  // Email необов'язковий: підтверджень поштою більше немає, заявка йде в Telegram.
+  if (email && !isValidEmail(email)) {
     return reply({ error: "Перевірте, будь ласка, email." }, 400);
   }
 
@@ -78,85 +110,64 @@ export const POST: APIRoute = async ({ request }) => {
     return reply({ error: "Одне з полів задовге." }, 400);
   }
 
-  const user = import.meta.env.EMAIL_USER ?? process.env.EMAIL_USER;
-  const pass = import.meta.env.EMAIL_PASSWORD ?? process.env.EMAIL_PASSWORD;
+  const ip = clientAddress ?? "unknown";
 
-  if (!user || !pass) {
-    console.error("[contact] EMAIL_USER / EMAIL_PASSWORD не налаштовані");
-    return reply({ error: "Пошта тимчасово недоступна. Напишіть, будь ласка, у месенджер." }, 500);
+  if (isRateLimited(ip)) {
+    return reply({ error: "Заявку вже надіслано. Зачекайте, будь ласка, хвилину." }, 429);
   }
 
-  const transporter = nodemailer.createTransport({
-    host: "smtp.gmail.com",
-    port: 465,
-    secure: true,
-    auth: { user, pass },
-  });
+  const token = env("TELEGRAM_BOT_TOKEN");
+  const chatId = env("TELEGRAM_CHAT_ID");
 
-  const safe = {
-    name: escapeHtml(name),
-    email: escapeHtml(email),
-    phone: escapeHtml(phone),
-    message: escapeHtml(message),
-  };
+  if (!token || !chatId) {
+    console.error("[contact] TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID не налаштовані");
+    return reply(
+      { error: "Форма тимчасово недоступна. Напишіть, будь ласка, у Telegram або зателефонуйте." },
+      500,
+    );
+  }
 
-  const sentAt = new Date().toLocaleString("uk-UA", { timeZone: "Europe/Kyiv" });
+  const sentAt = new Date().toLocaleString("uk-UA", { timeZone: GEO.timezone });
 
-  const shell = (inner: string) => `
-    <div style="font-family:Georgia,serif;max-width:600px;margin:0 auto;padding:32px;
-                background:#0d0b14;color:#ede8f0;border-radius:16px;">
-      ${inner}
-      <p style="margin-top:32px;padding-top:20px;border-top:1px solid #2a2333;
-                font-family:Arial,sans-serif;font-size:12px;color:#9c93a8;">
-        ${escapeHtml(BRAND)} · <a href="${SITE_URL}" style="color:#e0c089;">regres.com.ua</a>
-      </p>
-    </div>`;
+  const lines = [
+    "🕯 <b>Нова заявка з regres.com.ua</b>",
+    "",
+    `<b>Ім'я:</b> ${escapeHtml(name)}`,
+    `<b>Телефон:</b> <code>${escapeHtml(phone)}</code>`,
+    email ? `<b>Email:</b> <code>${escapeHtml(email)}</code>` : "<b>Email:</b> —",
+    "",
+    message ? `<b>Запит:</b>\n${escapeHtml(message)}` : "<i>Запит не вказано.</i>",
+    "",
+    `<i>${escapeHtml(sentAt)} за київським часом</i>`,
+  ];
 
   try {
-    await Promise.all([
-      // Підтвердження клієнту
-      transporter.sendMail({
-        from: `"${BRAND}" <${user}>`,
-        to: email,
-        replyTo: CONTACTS.email,
-        subject: `Дякую за звернення | ${BRAND}`,
-        html: shell(`
-          <h2 style="color:#e0c089;font-weight:400;">Дякую за звернення</h2>
-          <p>Вітаю, <strong>${safe.name}</strong>!</p>
-          <p>Я отримала ваше повідомлення та зв'яжуся з вами найближчим часом.</p>
-          <p style="font-family:Arial,sans-serif;font-size:14px;color:#9c93a8;">
-            Ваші контакти: ${safe.phone} · ${safe.email}
-          </p>
-          ${safe.message ? `<p style="font-family:Arial,sans-serif;font-size:14px;">«${safe.message}»</p>` : ""}
-        `),
+    const response = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        chat_id: chatId,
+        text: lines.join("\n"),
+        parse_mode: "HTML",
+        disable_web_page_preview: true,
       }),
+      signal: AbortSignal.timeout(TELEGRAM_TIMEOUT_MS),
+    });
 
-      // Сповіщення власниці
-      transporter.sendMail({
-        from: `"Форма сайту" <${user}>`,
-        to: CONTACTS.email,
-        replyTo: email,
-        subject: `Нова заявка з сайту — ${name}`,
-        html: shell(`
-          <h2 style="color:#e0c089;font-weight:400;">Нова заявка</h2>
-          <p style="font-family:Arial,sans-serif;font-size:13px;color:#9c93a8;">${sentAt}</p>
-          <ul style="font-family:Arial,sans-serif;font-size:15px;line-height:1.9;">
-            <li><strong>Ім'я:</strong> ${safe.name}</li>
-            <li><strong>Телефон:</strong> ${safe.phone}</li>
-            <li><strong>Email:</strong> ${safe.email}</li>
-          </ul>
-          ${
-            safe.message
-              ? `<p style="font-family:Arial,sans-serif;"><strong>Запит:</strong><br>${safe.message}</p>`
-              : `<p style="font-family:Arial,sans-serif;color:#9c93a8;">Запит не вказано.</p>`
-          }
-        `),
-      }),
-    ]);
+    if (!response.ok) {
+      // Тіло відповіді Telegram пояснює причину (chat not found, bot blocked тощо) — логуємо його
+      const detail = await response.text().catch(() => "");
+      throw new Error(`Telegram ${response.status}: ${detail.slice(0, 300)}`);
+    }
   } catch (error) {
-    console.error("[contact] помилка надсилання:", error);
-    return reply({ error: "Не вдалося надіслати. Напишіть, будь ласка, у месенджер." }, 502);
+    console.error("[contact] помилка надсилання в Telegram:", error);
+    return reply(
+      { error: `Не вдалося надіслати. Напишіть, будь ласка, у Telegram: ${CONTACTS.telegram}` },
+      502,
+    );
   }
+
+  markDelivered(ip);
 
   return isFormPost
     ? Response.redirect(`${SITE_URL}/dyakuyu`, 303)

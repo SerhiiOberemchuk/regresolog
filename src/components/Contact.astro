@@ -12,6 +12,7 @@ import { CONTACTS } from "../consts.mjs";
       </h2>
       <p class="lead" data-reveal="up">
         Залиште контакти — зв'яжуся з вами, щоб узгодити час і відповісти на питання.
+        Заявка приходить мені в Telegram, тому відповідь зазвичай того ж дня.
       </p>
     </header>
 
@@ -44,17 +45,10 @@ import { CONTACTS } from "../consts.mjs";
           </p>
         </div>
 
+        {/* Email необов'язковий: заявка йде в Telegram, автовідповідей поштою немає */}
         <p class="field-wrap">
-          <label class="field-label" for="email">Email *</label>
-          <input
-            class="field"
-            id="email"
-            name="email"
-            type="email"
-            required
-            maxlength="100"
-            autocomplete="email"
-          />
+          <label class="field-label" for="email">Email <span class="opt">— за бажанням</span></label>
+          <input class="field" id="email" name="email" type="email" maxlength="100" autocomplete="email" />
         </p>
 
         <p class="field-wrap">
@@ -144,6 +138,13 @@ import { CONTACTS } from "../consts.mjs";
 
   .field-wrap {
     margin: 0;
+  }
+
+  .opt {
+    font-weight: 400;
+    text-transform: none;
+    letter-spacing: 0;
+    opacity: 0.7;
   }
 
   textarea.field {
@@ -318,7 +319,7 @@ import { CONTACTS } from "../consts.mjs";
 
       form.querySelectorAll("[aria-invalid]").forEach((el) => el.removeAttribute("aria-invalid"));
 
-      const missing = ["name", "phone", "email"].filter((key) => !data[key]?.trim());
+      const missing = ["name", "phone"].filter((key) => !data[key]?.trim());
       if (missing.length) {
         missing.forEach((key) =>
           form.querySelector(`[name="${key}"]`)?.setAttribute("aria-invalid", "true"),
@@ -327,7 +328,8 @@ import { CONTACTS } from "../consts.mjs";
         return;
       }
 
-      if (!emailOk(data.email ?? "")) {
+      // Порожній email пропускаємо — поле необов'язкове
+      if (data.email?.trim() && !emailOk(data.email)) {
         form.querySelector('[name="email"]')?.setAttribute("aria-invalid", "true");
         say("Перевірте, будь ласка, email.", "error");
         return;

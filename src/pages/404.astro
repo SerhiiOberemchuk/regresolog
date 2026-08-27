@@ -1,12 +1,14 @@
 ---
 import Base from "../layouts/Base.astro";
 
+import { PAGES } from "../consts.mjs";
+
 const links = [
-  { label: "Про метод регресивної терапії", href: "/#method" },
-  { label: "Як проходить сеанс", href: "/#process" },
-  { label: "Ціни на терапію", href: "/regression-therapy-price" },
-  { label: "Регресивний гіпноз онлайн", href: "/regression-hypnosis-online" },
-  { label: "Безпека і протипоказання", href: "/regression-therapy-safety" },
+  { label: "Що таке регресивна терапія", href: PAGES.what },
+  { label: "Регресивний гіпноз онлайн", href: PAGES.online },
+  { label: "Регресолог онлайн в Україні", href: PAGES.geo },
+  { label: "Ціни на терапію", href: PAGES.price },
+  { label: "Безпека і протипоказання", href: PAGES.safety },
   { label: "Записатися на сеанс", href: "/#contact" },
 ];
 ---

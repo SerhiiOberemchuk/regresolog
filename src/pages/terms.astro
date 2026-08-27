@@ -1,7 +1,7 @@
 ---
 import Base from "../layouts/Base.astro";
 import PageHero from "../components/PageHero.astro";
-import { CONTACTS, LAST_CONTENT_UPDATE, abs } from "../consts.mjs";
+import { CONTACTS } from "../consts.mjs";
 
 const path = "/terms";
 const title = "Умови використання | Раїса Оберемчук";
@@ -49,28 +49,21 @@ const sections = [
   },
 ];
 
-const schema = {
-  "@context": "https://schema.org",
-  "@type": "WebPage",
-  name: "Умови використання",
-  description,
-  url: abs(path),
-  inLanguage: "uk-UA",
-  dateModified: LAST_CONTENT_UPDATE,
-};
+// WebPage-вузол будує Base — тут описуємо лише хлібні крихти.
+const crumbs = [{ label: "Головна", href: "/" }, { label: "Умови використання" }];
 ---
 
-<Base title={title} description={description} path={path} schema={[schema]}>
+<Base title={title} description={description} path={path} crumbs={crumbs}>
   <PageHero
     kicker="Правова інформація"
     title="Умови використання"
     lead="Правила, за якими працює сайт і надаються послуги."
-    crumbs={[{ label: "Головна", href: "/" }, { label: "Умови використання" }]}
+    crumbs={crumbs}
   />
 
   <article class="page-body">
     <div class="shell">
-      <p class="updated">Останнє оновлення: 25 серпня 2026</p>
+      <p class="updated">Останнє оновлення: 27 серпня 2026</p>
       <div class="prose">
         {
           sections.map((section, i) => (

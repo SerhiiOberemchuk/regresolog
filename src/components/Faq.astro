@@ -1,5 +1,14 @@
 ---
 import { FAQ } from "../data/content";
+import { PAGES } from "../consts.mjs";
+
+/** Контекстні посилання з головної на підсторінки: головне джерело внутрішньої ваги для них. */
+const DEEPER = [
+  { label: "Що таке регресивна терапія", href: PAGES.what },
+  { label: "Як проходить онлайн-сеанс", href: PAGES.online },
+  { label: "Безпека і протипоказання", href: PAGES.safety },
+  { label: "Регресолог онлайн в Україні", href: PAGES.geo },
+];
 ---
 
 <section id="faq" class="faq">
@@ -15,6 +24,13 @@ import { FAQ } from "../data/content";
           Маєте інші питання? Напишіть — обговоримо все до початку роботи.
         </p>
         <a href="/#contact" class="btn btn-ghost ask" data-reveal="up">Поставити питання</a>
+
+        <nav class="deeper" aria-label="Детальніше про метод" data-reveal="up">
+          <p class="deeper-title">Детальніше</p>
+          <ul>
+            {DEEPER.map((link) => <li><a href={link.href}>{link.label}</a></li>)}
+          </ul>
+        </nav>
       </header>
 
       <div class="items" data-stagger>
@@ -57,6 +73,45 @@ import { FAQ } from "../data/content";
 
   .head .kicker {
     margin-bottom: 1.5rem;
+  }
+
+  .deeper {
+    margin-top: 2.5rem;
+    padding-top: 1.75rem;
+    border-top: 1px solid var(--color-paper-line);
+  }
+
+  .deeper-title {
+    margin: 0 0 0.9rem;
+    font-size: 0.66rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--color-on-paper-muted);
+  }
+
+  .deeper ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  .deeper a {
+    color: var(--color-on-paper);
+    text-decoration: none;
+    border-bottom: 1px solid var(--color-paper-line);
+    padding-bottom: 0.15rem;
+    transition:
+      color 0.3s var(--ease-out-expo),
+      border-color 0.3s var(--ease-out-expo);
+  }
+
+  .deeper a:hover {
+    color: var(--color-gold-ink);
+    border-color: var(--color-gold);
   }
 
   .head .lead {

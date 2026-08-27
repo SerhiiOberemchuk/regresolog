@@ -6,19 +6,21 @@ import tailwindcss from "@tailwindcss/vite";
 
 import { EnumChangefreq } from "sitemap";
 
-import { SITE_URL, LAST_CONTENT_UPDATE } from "./src/consts.mjs";
+import { SITE_URL, LAST_CONTENT_UPDATE, PAGES } from "./src/consts.mjs";
 
 /**
  * Пріоритет у sitemap за шляхом. Головна — 1, комерційні підсторінки вище за правові.
  * @type {Record<string, number>}
  */
 const PRIORITY = {
-  "/": 1,
-  "/regression-hypnosis-online": 0.8,
-  "/regression-therapy-price": 0.8,
-  "/regression-therapy-safety": 0.7,
-  "/privacy": 0.3,
-  "/terms": 0.3,
+  [PAGES.home]: 1,
+  [PAGES.online]: 0.9,
+  [PAGES.price]: 0.9,
+  [PAGES.geo]: 0.8,
+  [PAGES.what]: 0.8,
+  [PAGES.safety]: 0.7,
+  [PAGES.privacy]: 0.3,
+  [PAGES.terms]: 0.3,
 };
 
 export default defineConfig({
@@ -37,6 +39,10 @@ export default defineConfig({
         const path = new URL(item.url).pathname.replace(/\/$/, "") || "/";
         return {
           ...item,
+          // Astro будує сторінки як /path/index.html, тож у sitemap потрапляє
+          // адреса зі слешем — а canonical у <head> її не має. Зводимо до однієї
+          // форми, інакше Google бачить дві версії тієї самої сторінки.
+          url: `${SITE_URL}${path === "/" ? "/" : path}`,
           // lastmod із дати правки контенту, а не з дати білду:
           // інакше кожен деплой брехливо каже Google «усе оновилось»
           lastmod: LAST_CONTENT_UPDATE,

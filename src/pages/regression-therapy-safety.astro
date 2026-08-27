@@ -1,41 +1,40 @@
 ---
 import Base from "../layouts/Base.astro";
 import PageHero from "../components/PageHero.astro";
-import { abs } from "../consts.mjs";
+import { articleNode } from "../data/schema";
+import { PAGES, OG_IMAGE } from "../consts.mjs";
 
-const path = "/regression-therapy-safety";
-const title = "Безпека і протипоказання регресивної терапії | Раїса Оберемчук";
+const path = PAGES.safety;
+const title = "Регресивна терапія: безпека і протипоказання | Раїса Оберемчук";
 const description =
-  "Кому підходить регресивна терапія, коли варто утриматися та які правила безпеки діють під час сеансу регресивного гіпнозу онлайн.";
+  "Чи безпечний регресивний гіпноз, кому він підходить і коли від нього варто утриматися. Протипоказання та правила безпеки на сеансі — простою мовою.";
+
+const crumbs = [{ label: "Головна", href: PAGES.home }, { label: "Безпека і протипоказання" }];
 
 const schema = [
-  {
-    "@context": "https://schema.org",
-    "@type": "Article",
+  articleNode({
+    path,
     headline: "Безпека і протипоказання регресивної терапії",
     description,
-    url: abs(path),
-    inLanguage: "uk-UA",
-    author: { "@type": "Person", name: "Раїса Оберемчук" },
-    publisher: { "@type": "Person", name: "Раїса Оберемчук" },
-  },
-  {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Головна", item: abs("/") },
-      { "@type": "ListItem", position: 2, name: "Безпека і протипоказання", item: abs(path) },
-    ],
-  },
+    image: OG_IMAGE,
+  }),
 ];
 ---
 
-<Base title={title} description={description} path={path} ogType="article" schema={schema}>
+<Base
+  title={title}
+  description={description}
+  path={path}
+  ogType="article"
+  crumbs={crumbs}
+  keywords="чи безпечний регресивний гіпноз, протипоказання регресивної терапії, регресія шкода чи користь"
+  schema={schema}
+>
   <PageHero
     kicker="Безпека"
     title="Безпека і протипоказання"
     lead="Регресивна терапія може бути м'яким і глибоким методом самодослідження, якщо вона проводиться з урахуванням стану людини, її запиту та базових правил безпеки."
-    crumbs={[{ label: "Головна", href: "/" }, { label: "Безпека і протипоказання" }]}
+    crumbs={crumbs}
   />
 
   <article class="page-body">

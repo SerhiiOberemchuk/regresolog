@@ -1,7 +1,7 @@
 ---
 import Base from "../layouts/Base.astro";
 import PageHero from "../components/PageHero.astro";
-import { CONTACTS, LAST_CONTENT_UPDATE, abs } from "../consts.mjs";
+import { CONTACTS } from "../consts.mjs";
 
 const path = "/privacy";
 const title = "Політика конфіденційності | Раїса Оберемчук";
@@ -12,7 +12,8 @@ const sections = [
   {
     title: "Збір інформації",
     body: [
-      "Ми збираємо лише ту інформацію, яку ви добровільно залишаєте через форму зворотного зв'язку або під час комунікації з нами: ім'я, email, телефон і зміст повідомлення.",
+      "Ми збираємо лише ту інформацію, яку ви добровільно залишаєте через форму зворотного зв'язку або під час комунікації з нами: ім'я, телефон, за бажанням email і зміст повідомлення.",
+      "Заявка з форми надходить у приватний чат Telegram, доступ до якого має лише власниця сайту. Сайт не веде власної бази даних і не зберігає ваші заявки на сервері після їх надсилання.",
     ],
   },
   {
@@ -47,28 +48,21 @@ const sections = [
   },
 ];
 
-const schema = {
-  "@context": "https://schema.org",
-  "@type": "WebPage",
-  name: "Політика конфіденційності",
-  description,
-  url: abs(path),
-  inLanguage: "uk-UA",
-  dateModified: LAST_CONTENT_UPDATE,
-};
+// WebPage-вузол будує Base — тут описуємо лише хлібні крихти.
+const crumbs = [{ label: "Головна", href: "/" }, { label: "Політика конфіденційності" }];
 ---
 
-<Base title={title} description={description} path={path} schema={[schema]}>
+<Base title={title} description={description} path={path} crumbs={crumbs}>
   <PageHero
     kicker="Правова інформація"
     title="Політика конфіденційності"
     lead="Ця політика описує, як обробляються дані, які ви залишаєте на сайті."
-    crumbs={[{ label: "Головна", href: "/" }, { label: "Політика конфіденційності" }]}
+    crumbs={crumbs}
   />
 
   <article class="page-body">
     <div class="shell">
-      <p class="updated">Останнє оновлення: 25 серпня 2026</p>
+      <p class="updated">Останнє оновлення: 27 серпня 2026</p>
       <div class="prose">
         {
           sections.map((section, i) => (

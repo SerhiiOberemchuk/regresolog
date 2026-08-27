@@ -1,5 +1,5 @@
 ---
-import { BRAND, ROLE, CONTACTS, SOCIAL } from "../consts.mjs";
+import { BRAND, ROLE, CONTACTS, SOCIAL, PAGES } from "../consts.mjs";
 import Mark from "./Mark.astro";
 
 const year = new Date().getFullYear();
@@ -20,11 +20,13 @@ const navColumns = [
   {
     title: "Детальніше",
     links: [
-      { label: "Регресивний гіпноз онлайн", href: "/regression-hypnosis-online" },
-      { label: "Ціни на терапію", href: "/regression-therapy-price" },
-      { label: "Безпека і протипоказання", href: "/regression-therapy-safety" },
-      { label: "Політика конфіденційності", href: "/privacy" },
-      { label: "Умови використання", href: "/terms" },
+      { label: "Що таке регресивна терапія", href: PAGES.what },
+      { label: "Регресивний гіпноз онлайн", href: PAGES.online },
+      { label: "Регресолог онлайн в Україні", href: PAGES.geo },
+      { label: "Ціни на терапію", href: PAGES.price },
+      { label: "Безпека і протипоказання", href: PAGES.safety },
+      { label: "Політика конфіденційності", href: PAGES.privacy },
+      { label: "Умови використання", href: PAGES.terms },
     ],
   },
 ];

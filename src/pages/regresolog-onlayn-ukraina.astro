@@ -1,0 +1,200 @@
+---
+import Base from "../layouts/Base.astro";
+import PageHero from "../components/PageHero.astro";
+import { CITIES, DIASPORA, FAQ_GEO } from "../data/content";
+import { serviceNode, faqNode, coverageNode } from "../data/schema";
+import { PAGES } from "../consts.mjs";
+
+/*
+ * Гео-сторінка. Практика повністю онлайн, тому це не набір «сторінок під місто»
+ * (такі Google цілком слушно вважає дорвеями), а одна чесна сторінка охоплення:
+ * звідки приходять клієнти, як це працює з-за кордону і що з часовими поясами.
+ * Закриває пласт запитів виду «регресолог київ», «регресолог україна».
+ */
+const path = PAGES.geo;
+const title = "Регресолог онлайн в Україні — сеанси українською";
+const description =
+  "Онлайн-сеанси регресивної терапії українською для клієнтів з усієї України — Київ, Львів, Одеса, Дніпро, Харків — та для українців за кордоном. Запис через форму або Telegram.";
+
+const crumbs = [{ label: "Головна", href: PAGES.home }, { label: "Регресолог онлайн в Україні" }];
+
+const schema = [
+  serviceNode({
+    path,
+    name: "Регресолог онлайн — Україна та українці за кордоном",
+    description:
+      "Онлайн-сеанси регресивної терапії українською мовою для клієнтів з будь-якого міста України та з-за кордону.",
+  }),
+  coverageNode(path),
+  faqNode(path, FAQ_GEO),
+];
+---
+
+<Base
+  title={title}
+  description={description}
+  path={path}
+  ogType="article"
+  crumbs={crumbs}
+  keywords="регресолог онлайн, регресолог україна, регресолог київ, регресивна терапія львів, регресолог одеса, регресолог для українців за кордоном"
+  schema={schema}
+>
+  <PageHero
+    kicker="Географія"
+    title="Регресолог онлайн — уся Україна"
+    lead="Практика повністю онлайн, тому місто не має значення: сеанс проходить у відеозв'язку українською мовою — з Києва, Львова, невеликого містечка чи з-за кордону однаково."
+    crumbs={crumbs}
+  />
+
+  <section class="page-body">
+    <div class="shell">
+      <div class="prose">
+        <h2>Чому формат саме онлайн</h2>
+        <p>
+          Регресивний стан створюється голосом і вашою власною увагою, а не тим, що
+          терапевт сидить у тій самій кімнаті. Тому онлайн не програє офлайну за
+          глибиною — а часто виграє: ви залишаєтесь удома, у просторі, де вже
+          почуваєтесь у безпеці, і не витрачаєте сили на дорогу до і після
+          двогодинної внутрішньої роботи.
+        </p>
+        <p>
+          Технічно потрібні лише навушники з мікрофоном, стабільний інтернет і
+          кілька годин, коли вас гарантовано не потурбують. Детальніше —
+          <a href="/regression-hypnosis-online">на сторінці про онлайн-сеанси</a>.
+        </p>
+      </div>
+
+      <div class="coverage">
+        <h2 class="block-title">Міста, з яких приходять клієнти</h2>
+        <ul class="chips">
+          {CITIES.map((city) => <li>{city}</li>)}
+        </ul>
+        <p class="note">
+          Список не обмежувальний — це просто міста, які трапляються найчастіше.
+          Працюємо з будь-якою точкою України, де є зв'язок.
+        </p>
+      </div>
+
+      <div class="coverage">
+        <h2 class="block-title">Українці за кордоном</h2>
+        <ul class="chips">
+          {DIASPORA.map((country) => <li>{country}</li>)}
+        </ul>
+        <p class="note">
+          Сеанси проходять українською незалежно від країни. Час підбираємо під ваш
+          часовий пояс: якщо різниця велика, зустріч можна поставити на ранок або
+          вечір за київським часом.
+        </p>
+      </div>
+
+      <div class="prose">
+        <h2>Що з тривогами і світлом</h2>
+        <p>
+          Це реальність, у якій ми працюємо, тому правило просте: якщо під час сеансу
+          починається повітряна тривога, ми спокійно ставимо процес на паузу і
+          виходимо зі стану — це безпечно й не шкодить результату. Далі або
+          продовжуємо після відбою, або переносимо зустріч на інший день без доплати.
+        </p>
+        <p>
+          Те саме стосується відключень світла та зв'язку. Сеанс, який не вдалося
+          довести до кінця з таких причин, не вважається проведеним.
+        </p>
+
+        <h2>Ціни й оплата</h2>
+        <p>
+          Вартість однакова для всіх міст і країн, розрахунок у гривні: консультація
+          800 ₴, повноцінний сеанс 3 600 ₴. Повний перелік —
+          <a href="/regression-therapy-price">на сторінці цін</a>.
+        </p>
+
+        <h2>Часті питання</h2>
+        <dl class="qa">
+          {
+            FAQ_GEO.map((item) => (
+              <div>
+                <dt>{item.q}</dt>
+                <dd>{item.a}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+
+      <a href="/#contact" class="btn btn-gold">Записатися на сеанс</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .page-body {
+    padding-block: clamp(3.5rem, 8vw, 6rem);
+    background: var(--color-paper);
+  }
+
+  .shell {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: clamp(2.5rem, 5vw, 4rem);
+  }
+
+  .prose :global(h2:first-child) {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .coverage {
+    width: 100%;
+  }
+
+  .block-title {
+    margin: 0 0 1.25rem;
+    font-family: var(--font-display);
+    font-weight: 300;
+    font-size: clamp(1.4rem, 2.6vw, 1.9rem);
+    color: var(--color-on-paper);
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .chips li {
+    padding: 0.5rem 1.05rem;
+    border: 1px solid var(--color-paper-line);
+    border-radius: 999px;
+    background: var(--color-paper-soft);
+    font-size: 0.82rem;
+    letter-spacing: 0.02em;
+    color: var(--color-on-paper);
+  }
+
+  .note {
+    margin: 1.25rem 0 0;
+    max-width: 62ch;
+    font-size: 0.92rem;
+    color: var(--color-on-paper-muted);
+  }
+
+  /* Питання-відповіді видимі на сторінці — інакше FAQPage-розмітка порушує правила Google */
+  .qa > div + div {
+    margin-top: 1.75rem;
+  }
+
+  .qa dt {
+    font-family: var(--font-display);
+    font-size: clamp(1.05rem, 1.6vw, 1.25rem);
+    color: var(--color-on-paper);
+  }
+
+  .qa dd {
+    margin: 0.5rem 0 0;
+    color: var(--color-on-paper-muted);
+  }
+</style>
